@@ -253,6 +253,7 @@
 ### 3.15 手柄（含菜单）
 - `game.js` 的 `pollPad()` 每帧读取手柄：按钮绑定表 `prefs.pad`（动作 → 按钮号），`padAct(k)` 在「菜单界面」与「游戏中」之间分流。
 - **菜单导航**（`topOverlay / navItems / navStep / navAct / navBack / padNavTick`）：取最上层可见的 `.overlay`，在其中的按钮 / 复选框 / 单选项 / 滑块 / 下拉框之间按方向就近跳焦点（高亮类 `.padfocus`）；确认 = 跳跃 / 互动 / 教鞭键；返回 = 冲刺 / 暂停键（点该界面的 `.close`，暂停菜单则继续游戏）。新增界面只要用 `.overlay` 容器、可点元素用 `button / input / select / a[href]`，就自动支持手柄，不用另写。
+- **设置页（`#settings`）单独规则**：折叠的 `<details>` 在 Chromium 里仍有非零布局盒子，`navInClosedDetails` 会把关闭着的子项从 `navItems` 排除，只有展开（→ 或 A）后才能用 ↓ 进入；上下严格按 DOM 顺序走，左右只作用于当前控件（summary 展开/收起、滑杆、下拉、单选项组内移动焦点）。默认焦点跳过右上角 `.close`，落在第一项。
 - 文本输入框（DLC 口令）被排除在导航外，需要键盘。
 - DLC 答题（`dlc-engine.js` 的 `quiz`）通过 `DLCX.quizAct(k)` 接管手柄：上下选、确认作答、冲刺 / 暂停退出。
 - 多个手柄时，设置里的「手柄选择」写入 `prefs.padIdx`。

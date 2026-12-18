@@ -81,13 +81,23 @@ var padState={},padCap=null,padPrevAll=[];function pad(n){return !!padState[n]}
 var navCur=null,navHold='',navT=0;
 function topOverlay(){var l=document.querySelectorAll('.overlay:not(.hidden)');return l.length?l[l.length-1]:null}
 function navBox(e){return (e.type==='radio'||e.type==='checkbox')&&e.closest('label')&&e.closest('label').classList.contains('mode')?e.closest('label'):e}
-function navItems(o){var out=[];Array.prototype.forEach.call(o.querySelectorAll('button,input,select,a[href],summary,.dlc-card,.gslider,.fit-card,.fit-face'),function(e){if(e.disabled||e.type==='hidden'||e.type==='text'||e.type==='password')return;var b=navBox(e),r=b.getBoundingClientRect();if(r.width<6||r.height<6||getComputedStyle(b).visibility==='hidden')return;out.push({el:e,box:b,x:r.left+r.width/2,y:r.top+r.height/2})});return out}
+/* 折叠的 <details> 在 Chromium 里仍有布局盒子（rect 不为 0），只是被内容槽藏起来了。
+   手柄导航必须跳过关闭的 details 里的内容，只保留它自己的 summary，否则能从外面直接跳进没展开的二级菜单。 */
+function navInClosedDetails(e){for(var d=e.closest?e.closest('details'):null;d;d=d.parentElement?d.parentElement.closest('details'):null){if(d.open)continue;var s=null,c;for(c=0;c<d.children.length;c++)if(d.children[c].tagName==='SUMMARY'){s=d.children[c];break}if(!s||!s.contains(e))return true}return false}
+function navItems(o){var out=[];Array.prototype.forEach.call(o.querySelectorAll('button,input,select,a[href],summary,.dlc-card,.gslider,.fit-card,.fit-face'),function(e){if(e.disabled||(e.classList&&e.classList.contains('gslider')&&e._in&&e._in.disabled)||e.type==='hidden'||e.type==='text'||e.type==='password')return;if(navInClosedDetails(e))return;var b=navBox(e),r=b.getBoundingClientRect();if(r.width<6||r.height<6||getComputedStyle(b).visibility==='hidden')return;out.push({el:e,box:b,x:r.left+r.width/2,y:r.top+r.height/2})});return out}
 function navSet(it){if(navCur&&navCur.box)navCur.box.classList.remove('padfocus');navCur=it;if(it){it.box.classList.add('padfocus');try{it.el.focus({preventScroll:true})}catch(x){}it.box.scrollIntoView({block:'nearest',inline:'nearest'})}}
 function navMode(){return state!=='play'&&state!=='dialog'&&state!=='story'&&!padCap&&topOverlay()}
 function navStep(dir){var o=topOverlay(),its=navItems(o),cur=null,i;if(!its.length)return;
  if(navCur)for(i=0;i<its.length;i++)if(its[i].el===navCur.el)cur=its[i];
- if(!cur){navSet(its.filter(function(a){return a.el.classList.contains('primary')})[0]||its[0]);return}
+ if(!cur){var f0=its.filter(function(a){return a.el.classList.contains('primary')})[0];if(!f0&&o.id==='settings')f0=its.filter(function(a){return a.el.id!=='closeSettings'})[0];navSet(f0||its[0]);return}
+ /* 设置页是单列表单：上下严格按 DOM 顺序走，避免从右侧的下拉框直接跳到下一组里 x 对齐的卡片上；左右仍用于展开 details / 调滑杆 / 切下拉。 */
+ if(o.id==='settings'&&(dir==='up'||dir==='down')){for(i=0;i<its.length;i++)if(its[i].el===cur.el)break;var ni=i+(dir==='down'?1:-1);if(its[ni])navSet(its[ni]);else o.scrollTop+=(dir==='down'?1:-1)*60;return}
  if(dir==='left'||dir==='right'){var el=cur.el;if(el.tagName==='SUMMARY'){var dt=el.parentNode;if(dir==='right'&&!dt.open){dt.open=true;return}if(dir==='left'&&dt.open){dt.open=false;return}}if(el.classList&&el.classList.contains('gslider')){gsStep(el,dir==='right'?1:-1);return}if(el.tagName==='SELECT'){navSel(el,dir==='right'?1:-1);return}if(el.type==='range'){var st=+el.step||1,v=+el.value+(dir==='right'?st:-st);el.value=Math.max(+el.min,Math.min(+el.max,v));el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));return}}
+ /* 设置页的左右键只做本控件的事：展开/收起、调滑杆、切下拉、在单选项组内移动焦点；不在整页里乱跳。 */
+ if(o.id==='settings'&&(dir==='left'||dir==='right')){
+  var er=cur.el;
+  if(er.type==='radio'&&er.name){var grp=its.filter(function(a){return a.el.type==='radio'&&a.el.name===er.name});for(i=0;i<grp.length;i++)if(grp[i].el===er)break;var nri=i+(dir==='right'?1:-1);if(grp[nri])navSet(grp[nri])}
+  return}
  var dx=dir==='left'?-1:dir==='right'?1:0,dy=dir==='up'?-1:dir==='down'?1:0,best=null,bs=1e9;
  its.forEach(function(a){if(a===cur)return;var vx=a.x-cur.x,vy=a.y-cur.y,pri=vx*dx+vy*dy,per=Math.abs(dx?vy:vx);if(pri<4)return;var sc=pri+per*2.5;if(sc<bs){bs=sc;best=a}});
  if(best)navSet(best);else if(dy){ /* 列表比屏幕长：到头了就继续滚 */var sc2=o.querySelector('.panel')||o;sc2.scrollTop+=dy*60}}
@@ -99,7 +109,7 @@ function padAct(k){if(navMode()){navAct(k);return}act(k)}
 function padNavTick(){ /* 每帧：菜单里按住方向键会连发 */
  if(!navMode()){if(navCur){navSet(null)}navHold='';return}
  var d=padState.up?'up':padState.down?'down':padState.left?'left':padState.right?'right':'',now=performance.now();
- if(!navCur||!topOverlay().contains(navCur.el)||!navCur.box.getBoundingClientRect().width)navStep('');
+ if(!navCur||!topOverlay().contains(navCur.el)||navInClosedDetails(navCur.el)||!navCur.box.getBoundingClientRect().width)navStep('');
  if(!d){navHold='';return}
  if(d!==navHold){navHold=d;navT=now+380;navStep(d)}else if(now>=navT){navT=now+130;navStep(d)}}
 /* ---------- 游戏内置滑杆：替换网页自带的 <input type=range>（外观统一，鼠标/触屏/键盘/手柄都能调） ---------- */
