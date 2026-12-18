@@ -47,16 +47,16 @@ window.DLC_REGISTRY = [
     id: 'newyear_party',
     name: '雪镇跨年',
     subtitle: '四班 Forever',
-    description: '元旦联欢会特别篇。雪镇的跨年夜，礼物被弄散了，大钟停在 11 点 59 分。老师穿过彩灯、气球和烟花，登上钟楼，面对不肯让今年结束的零点钟魔。两章各一关，章节之间是带动画的报幕环节，用来串起联欢会的每一个节目。',
+    description: '元旦联欢会特别篇。雪镇的跨年夜，装着心愿的礼物被弄散了，大钟停在 11 点 59 分。老师从雪镇广场出发，穿过冰湖、灯会长街、礼炮巷、钟楼广场，最后在报幕台上为雪镇报幕，再登上钟楼面对不肯让今年结束的零点钟魔。两章共 7 关，章节之间是带动画的报幕环节，用来串起联欢会的每一个节目。',
     icon: '🎆',
-    unlockCondition: { type: 'password', hash: 'ntpqy4', hint: '加入四班，向四班要口令' },
+    unlockCondition: { type: 'password', hash: 'ntpqy4' },
     campaignId: 'CAMPAIGN_NEWYEAR',
     chapters: 2,
-    levels: 2,
-    features: ['雪镇夜景：彩灯、气球、彩带、礼炮和烟花', '5 种喜庆小怪：雪团怪 · 气球怪 · 玩具鼓兵 · 烟花射手 · 杂耍小丑', '4 种新障碍：彩灯串 · 礼炮阵 · 气球串 · 彩带门；礼花筒可以把你弹上天', '礼物、蛋糕、仙女棒、彩糖等道具', 'Boss「零点钟魔」：三阶段，第三阶段有 5 秒倒数，数到 0 全场炸开', '章节之间是带动画的报幕环节：幕布拉开 · 雪镇 · 报幕 · 钟楼 · 钟魔登场 · 跨年烟花'],
+    levels: 7,
+    features: ['雪镇夜景：彩灯、气球、彩带、礼炮和烟花', '第 1 章「雪镇欢庆」6 关完整关卡：雪镇广场 → 冰湖 → 灯会长街 → 礼炮巷 → 钟楼广场 → 报幕终章', '5 种喜庆小怪：雪团怪 · 气球怪 · 玩具鼓兵 · 烟花射手 · 杂耍小丑', '4 种新障碍：彩灯串 · 礼炮阵 · 气球串 · 彩带门；礼花筒可以把你弹上天', '礼物、蛋糕、仙女棒、彩糖等道具', 'Boss「零点钟魔」：两段血，迪斯科形态要靠全班应援击破，倒数到 0 全场炸开', '章节之间是带动画的报幕环节：幕布拉开 · 雪镇 · 报幕 · 钟楼 · 钟魔登场 · 跨年烟花'],
     difficulty: '轻松',
-    estimatedTime: '15-20分钟',
-    version: '1.0',
+    estimatedTime: '40-60分钟',
+    version: '1.1',
     releaseDate: '2027-01',
     author: '四班'
   }
@@ -134,7 +134,7 @@ window.getDLCUnlockStatus = function(dlc) {
 
   if (cond.type === 'password') {
     var okp = isPasswordUnlocked(dlc);
-    return { unlocked: okp, text: okp ? '已解锁' : '需要口令（' + (cond.hint || '向老师要') + '）', needPassword: !okp };
+    return { unlocked: okp, text: okp ? '已解锁' : '需要口令' + (cond.hint ? '（' + cond.hint + '）' : ''), needPassword: !okp };
   }
 
   if (cond.type === 'complete') {

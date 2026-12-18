@@ -157,7 +157,6 @@ function renderDLCDetail(dlc) {
       html += '<input id="dlcPw" type="text" autocomplete="off" placeholder="输入口令" style="padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(8,16,28,.7);color:#fff;font-size:16px;min-width:180px" onkeydown="if(event.key===\'Enter\')window.DLC.tryUnlock(\'' + dlc.id + '\')">';
       html += '<button class="btn accent" onclick="window.DLC.tryUnlock(\'' + dlc.id + '\')">解锁</button>';
       html += '</div><p id="dlcPwMsg" style="margin-top:8px;min-height:1.2em;color:#ffb79a"></p>';
-      html += '<p class="dlc-konami" style="margin-top:4px;opacity:.9">🎮 手柄：在本页依次按 <b>↑ ↑ ↓ ↓ ← → ← → B A</b> 解锁 <span id="dlcKonami" style="color:#ffd27a"></span></p>';
     }
     html += '</div>';
   }
@@ -268,7 +267,7 @@ function tryUnlock(dlcId) {
     currentDLC = dlc;
     renderDLCDetail(dlc);
   } else {
-    if (msg) msg.textContent = '口令不对，再想想（提示：' + ((dlc.unlockCondition && dlc.unlockCondition.hint) || '') + '）';
+    if (msg) msg.textContent = '口令不对，再想想' + ((dlc.unlockCondition && dlc.unlockCondition.hint) ? '（提示：' + dlc.unlockCondition.hint + '）' : '。');
     if (window.AudioFX) AudioFX.sfx('hurt');
   }
 }
@@ -384,4 +383,3 @@ if (document.readyState === 'loading') {
 }
 
 })();
-

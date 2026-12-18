@@ -119,7 +119,7 @@
 ### `tools/`
 | 文件 | 作用 |
 |---|---|
-| `validate.js` | 关卡静态检查（需 Node）：`node tools/validate.js`。检查越界、缺出生点/出口、闸门没连开关、碎片嵌进地块、未知物件种类、保守的可达性（出生点能否走到出口/碎片/开关）。**主线 + 「未竟之梦」+「地铁历险」都查。** |
+| `validate.js` | 关卡静态检查（需 Node）：`node tools/validate.js`。检查越界、缺出生点/出口、闸门没连开关、碎片嵌进地块、未知物件种类、保守的可达性（出生点能否走到出口/碎片/开关）。**主线 + 「未竟之梦」+「地铁历险」+「雪镇跨年」都查。** |
 | `build-changelog.js` | 把 `changelog.txt` 转成 `js/changelog-data.js`。改完 `changelog.txt` 后运行 `node tools/build-changelog.js`。 |
 | `test-fashion.js` | 时装系统无头测试（需 Node）：`node tools/test-fashion.js`。用 mock canvas 跑 `GFX.hero()`，断言 4 套衣服配色互不相同、两张头贴图都能加载且切换生效。 |
 | `test-blackboard.js` | 黑板文字排版无头测试（需 Node）：`node tools/test-blackboard.js`。断言公式不超出板宽、行不重叠、字号在 9~15px、压字的三角装饰已移除。 |
