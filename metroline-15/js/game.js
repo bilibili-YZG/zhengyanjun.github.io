@@ -174,6 +174,7 @@ addEventListener('keydown',function(e){var k=e.key.toLowerCase();
  if(padCap){e.preventDefault();finishPadCap(k==='escape'?-1:(k==='backspace'||k==='delete')?-2:null);return}
  if([' ','arrowleft','arrowright','arrowup','arrowdown'].indexOf(k)>=0)e.preventDefault();
  if(e.repeat){keys[k]=true;return}keys[k]=true;
+ if(e.shiftKey&&k==='n'){hostSkip();return}
  if(k==='escape'){act('pause');return}if(k==='m'){prefs.mute=!prefs.mute;savePrefs();applyPrefs();return}
  var hit=KEYACT[k];if(hit)hit.forEach(function(a){if(a==='pause'||PRESS_ACTS[a])act(a);else if(a==='up'&&state==='play')press('up',.2)})});
 addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false});
@@ -191,7 +192,7 @@ Array.prototype.forEach.call(document.querySelectorAll('[data-act]'),function(b)
  b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up)});
 canvas.addEventListener('pointerdown',function(e){AudioFX.init();if(state==='dialog')advanceDialog()});
 $('dialog').addEventListener('pointerdown',function(e){e.preventDefault();advanceDialog()});
-$('story').addEventListener('pointerdown',function(e){if(e.target.id==='storySkip')return;advanceStory()});
+$('story').addEventListener('pointerdown',function(e){if(e.target.id==='storySkip')return;story.ptr=true;advanceStory()});
 document.addEventListener('contextmenu',function(e){e.preventDefault()});
 document.addEventListener('gesturestart',function(e){e.preventDefault()});
 /* ---------- UI 辅助 ---------- */
@@ -214,12 +215,25 @@ function drawPortrait(l){var c=$('portrait'),x=c.getContext('2d'),S=c.width;x.cl
 /* 剧情分页 */
 var story={pages:[],i:0,chars:0,cb:null,t:0};
 function showStory(pages,def,cb){if(!pages||!pages.length){if(cb)cb();return}story.pages=pages.map(function(p){return parsePage(p,def)});story.i=0;story.chars=0;story.cb=cb;story.t=0;prevState=state;state='story';$('story').classList.remove('hidden');$('hud').classList.add('hidden');$('controls').classList.add('hidden');joy.x=joy.y=0;touchHeld={}}
-function advanceStory(){if(state!=='story')return;var p=story.pages[story.i];if(story.chars<p.text.length){story.chars=p.text.length;return}AudioFX.sfx('select');story.i++;story.chars=0;if(story.i>=story.pages.length)endStory()}
-function endStory(){$('story').classList.add('hidden');$('hud').classList.remove('hidden');applyPrefs();var cb=story.cb;story.cb=null;state='trans';if(cb)cb()}
-$('storySkip').onclick=function(e){e.stopPropagation();story.i=story.pages.length;endStory()};
+/* ---------- 联欢会模式（仅雪镇跨年）：节目页长按才能翻页；Shift+N 主持人强制跳过 ---------- */
+var HOLD_S=1.2;
+function isProgramPage(p){return !!p&&dlcId==='newyear_party'&&/请欣赏|压轴节目：/.test(p.text)}
+function setProgram(on){if(story.program===on)return;story.program=on;$('story').classList.toggle('program',on);story.hold=0;story.armed=false;
+ if(on)AudioFX.setVolume('music',0);else applyVol(); /* 现场表演时不让游戏音乐盖过节目 */
+ if(!on)$('storyHint').textContent='点击 / 空格 继续 ▶'}
+function updateProgram(dt,p){var on=isProgramPage(p);setProgram(on);if(!on)return;var held=story.ptr||keys[' ']||keys.enter||isHeld('jump');
+ if(!held){story.armed=true;story.hold=0}else if(story.armed&&story.chars>=p.text.length)story.hold+=dt;
+ $('storyHint').textContent='🎤 节目进行中 · 表演结束后长按继续';$('story').style.setProperty('--hold',Math.min(1,story.hold/HOLD_S));
+ if(story.hold>=HOLD_S)nextPage()}
+function nextPage(){setProgram(false);AudioFX.sfx('select');story.i++;story.chars=0;if(story.i>=story.pages.length)endStory()}
+function hostSkip(){if(dlcId!=='newyear_party')return;if(state==='story')nextPage();else if(state==='dialog'){while(state==='dialog')advanceDialog()}else if(state==='play'){toast('主持人跳关');finishRoom()}}
+function advanceStory(){if(state!=='story')return;var p=story.pages[story.i];if(story.chars<p.text.length){story.chars=p.text.length;return}if(isProgramPage(p))return;AudioFX.sfx('select');story.i++;story.chars=0;if(story.i>=story.pages.length)endStory()}
+function endStory(){setProgram(false);$('story').classList.add('hidden');$('hud').classList.remove('hidden');applyPrefs();var cb=story.cb;story.cb=null;state='trans';if(cb)cb()}
+$('storySkip').onclick=function(e){e.stopPropagation();var i=story.i;if(isProgramPage(story.pages[i]))return;while(i<story.pages.length&&!isProgramPage(story.pages[i]))i++;if(i<story.pages.length){story.i=i;story.chars=0}else{story.i=i;endStory()}};
+['pointerup','pointercancel','blur'].forEach(function(ev){addEventListener(ev,function(){story.ptr=false})});
 var prevState='menu';
 function updateStory(dt){story.t+=dt;var p=story.pages[story.i];if(!p)return;var before=Math.floor(story.chars);story.chars=Math.min(p.text.length,story.chars+dt*34);if(Math.floor(story.chars)>before&&Math.floor(story.chars)%3===0)AudioFX.sfx('talk',240+(story.i%3)*30);
- $('storyP').textContent=p.text.slice(0,Math.floor(story.chars));$('storyHint').style.opacity=story.chars>=p.text.length?1:.25;$('storyNo').textContent=(story.i+1)+' / '+story.pages.length}
+ $('storyP').textContent=p.text.slice(0,Math.floor(story.chars));$('storyHint').style.opacity=story.chars>=p.text.length?1:.25;$('storyNo').textContent=(story.i+1)+' / '+story.pages.length;updateProgram(dt,p)}
 function drawStory(){var c=$('storyCanvas'),x=c.getContext('2d'),p=story.pages[story.i];if(!p)return;GFX.scene(x,p.scene,c.width,c.height,story.t)}
 /* ---------- 房间构建 ---------- */
 var PW=22,PH=40,DASH_MAX=2,DASH_REGEN=1.6; /* 冲刺体力：上限 2 格，每格约 1.6 秒回满 */
@@ -287,7 +301,7 @@ function placeFix(o,lv){
   return want-o.y}
  return 0}
 function buildRoom(lv){
- L15.curBiome=lv.background||'snow';var r={lv:lv,biome:lv.background||'snow',cw:lv.width,ch:lv.height,w:lv.width*T,h:lv.height*T,cells:lv.cells,shards:[],hearts:[],checks:[],springs:[],vents:[],spores:[],vines:[],spikes:[],lavas:[],lasers:[],rubble:[],gates:[],switches:[],plates:[],movers:[],enemyDefs:[],enemies:[],npcs:[],signs:[],triggers:[],decor:[],saws:[],icicles:[],flames:[],crumbles:[],convs:[],gems:[],winds:[],platforms:[],exit:null,spawn:{x:2*T,y:(lv.height-3)*T},boss:null,bossDef:null,src:{},byId:{},proj:[],chalk:[],warns:[],fire:[],cp:null,bounceAnim:{},xthings:[],xblue:[]};
+ L15.curBiome=lv.background||'snow';var r={lv:lv,biome:lv.background||'snow',cw:lv.width,ch:lv.height,w:lv.width*T,h:lv.height*T,cells:lv.cells,shards:[],hearts:[],checks:[],springs:[],vents:[],spores:[],vines:[],spikes:[],lavas:[],lasers:[],rubble:[],gates:[],switches:[],plates:[],movers:[],enemyDefs:[],enemies:[],npcs:[],signs:[],triggers:[],decor:[],saws:[],icicles:[],flames:[],crumbles:[],convs:[],gems:[],winds:[],scooters:[],platforms:[],exit:null,spawn:{x:2*T,y:(lv.height-3)*T},boss:null,bossDef:null,src:{},byId:{},proj:[],chalk:[],warns:[],fire:[],cp:null,bounceAnim:{},xthings:[],xblue:[]};
  var gk=gkey(),gs=got[gk]||{};
  lv.objects.forEach(function(o){var d={id:o.id,kind:o.kind,x:o.x*T,y:(o.y+placeFix(o,lv))*T,w:o.w*T,h:o.h*T,p:o.props||{},say:o.dialogue||'',label:o.label};r.byId[o.id]=d;var inf=L15.INFO[o.kind];
   switch(o.kind){
@@ -316,6 +330,7 @@ function buildRoom(lv){
   case'conveyor':d.h=Math.min(d.h,T*.6);d.conv=true;d.dirx=(d.p.dir<0?-1:1);d.sp=d.p.speed||90;d.run=true;d.pdx=0;d.pdy=0;r.convs.push(d);break;
   case'dashgem':d.gone=false;d.t=0;r.gems.push(d);break;
   case'wind':r.winds.push(d);break;
+  case'scooter':d.x0=d.x;d.y0=d.y;d.used=false;r.scooters.push(d);break;
   case'boss':r.bossDef=d;break;
   case'sign':case'talkonce':case'talkmulti':r.signs.push(d);break;
   case'trigger':d.used=false;r.triggers.push(d);break;
@@ -323,7 +338,7 @@ function buildRoom(lv){
  (lv.links||[]).forEach(function(k){(r.src[k.to]=r.src[k.to]||[]).push(k.from)});
  r.platforms=r.movers.concat(r.crumbles,r.convs);
  resetActors(r);return r}
-function resetActors(r){if(window.DLCX)DLCX.resetRoom(r);r.icicles.forEach(function(d){d.st='idle';d.gone=false;d.shake=false;d.y=d.y0;d.t=0});r.crumbles.forEach(function(d){d.st='idle';d.gone=false;d.shake=false;d.touched=false;d.t=0});r.gems.forEach(function(d){d.gone=false;d.t=0});r.enemies=r.enemyDefs.map(makeEnemy);r.boss=r.bossDef?makeBoss(r.bossDef):null;if(r.boss&&r.boss.type==='knight'&&window.CH5X)CH5X.initBoss(r.boss,r.bossDef,r);if(r.boss&&r.bossGone){r.boss.dead=true;r.boss.deadT=0}r.proj=[];r.chalk=[];r.warns=[];r.fire=[]}
+function resetActors(r){r.scooters.forEach(function(d){d.used=false;d.x=d.x0;d.y=d.y0});if(window.DLCX)DLCX.resetRoom(r);r.icicles.forEach(function(d){d.st='idle';d.gone=false;d.shake=false;d.y=d.y0;d.t=0});r.crumbles.forEach(function(d){d.st='idle';d.gone=false;d.shake=false;d.touched=false;d.t=0});r.gems.forEach(function(d){d.gone=false;d.t=0});r.enemies=r.enemyDefs.map(makeEnemy);r.boss=r.bossDef?makeBoss(r.bossDef):null;if(r.boss&&r.boss.type==='knight'&&window.CH5X)CH5X.initBoss(r.boss,r.bossDef,r);if(r.boss&&r.bossGone){r.boss.dead=true;r.boss.deadT=0}r.proj=[];r.chalk=[];r.warns=[];r.fire=[]}
 function newPlayer(x,y){return{x:x,y:y,w:PW,h:PH,vx:0,vy:0,face:1,ground:false,coyote:0,jumps:0,rising:false,dash:0,dashCd:0,dashUsed:false,stam:DASH_MAX,stamMax:DASH_MAX,noStam:0,dashId:0,atk:0,atkCd:0,swing:0,slam:false,drop:0,inv:0,hurt:0,hp:5,max:5,climb:null,grabCd:0,anim:0,state:'idle',sx:1,sy:1,safe:{x:x,y:y},safeT:0,onIce:false,standOn:null,trail:[],dead:0,wasGround:false,fall:0,cx:0,cy:0}}
 /* ---------- 粒子 ---------- */
 function emit(x,y,col,n,spd,life,grav){spd=spd||160;for(var i=0;i<n;i++){var a=Math.random()*6.283,s=spd*(.3+Math.random()*.7);parts.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-spd*.3,life:(life||.6)*(.5+Math.random()*.7),max:life||.6,c:col,r:1.5+Math.random()*3,g:grav==null?500:grav})}}
@@ -421,9 +436,9 @@ function updatePlayer(dt){if(cheatOn&&P){stats.assist=1;if(CH('infDash')){P.stam
   if(buf.jump>0){buf.jump=0;p.climb=null;p.grabCd=.28;p.vy=-580;p.vx=(dir||p.face)*270;p.jumps=1;p.rising=true;AudioFX.sfx('jump')}
   if(p.climb&&dir)p.face=dir;if(p.climb&&buf.dash>0){p.climb=null;p.grabCd=.3}
   p.state='climb';p.ground=false;p.dashUsed=false;if(Math.random()<.05)emit(p.x+p.w/2,p.y+p.h/2,'#8be49a',1,40,.5,0);return}
- if(p.grabCd<=0&&p.dash<=0&&p.hurt<=0){for(i=0;i<R.vines.length;i++){var vv=R.vines[i];if(Math.abs(p.x+p.w/2-(vv.x+vv.w/2))<18&&p.y+p.h*.7>vv.y&&p.y<vv.y+vv.h-14&&(buf.interact>0||(up&&p.vy>-40))){buf.interact=0;buf.jump=0;p.climb=vv;p.vx=p.vy=0;p.slam=false;AudioFX.sfx('select');return}}}
+ if(p.grabCd<=0&&p.dash<=0&&p.hurt<=0){for(i=0;i<R.vines.length;i++){var vv=R.vines[i];if(Math.abs(p.x+p.w/2-(vv.x+vv.w/2))<18&&p.y+p.h*.7>vv.y&&p.y<vv.y+vv.h-14&&(buf.interact>0||(up&&p.vy>-40))){buf.interact=0;buf.jump=0;if(p.ride)dismount(true);p.climb=vv;p.vx=p.vy=0;p.slam=false;AudioFX.sfx('select');return}}}
  // 水平
- var acc=p.ground?(p.onIce?900:2700):1900,fr=p.ground?(p.onIce?520:2700):760,maxV=250*(p.slowF||1)*(CH('speed')?1.5:1); /* 少滑一点：冰面 acc/fr 原为 520/240，空中 fr 原为 420——太滑，容易滑进出口/尖刺。普通地面不变 */
+ var acc=p.ground?(p.onIce?900:2700):1900,fr=p.ground?(p.onIce?520:2700):760,maxV=250*(p.ride?1.4:1)*(p.slowF||1)*(CH('speed')?1.5:1); /* 少滑一点：冰面 acc/fr 原为 520/240，空中 fr 原为 420——太滑，容易滑进出口/尖刺。普通地面不变 */
  if(p.dash<=0&&p.hurt<=0){if(dir){p.vx+=dir*acc*dt;if(Math.abs(p.vx)>maxV)p.vx=approach(p.vx,dir*maxV,fr*dt*1.2);p.face=dir}else p.vx=approach(p.vx,0,fr*dt)}
  // 地面状态
  if(p.ground){p.coyote=.1;p.jumps=0;p.dashUsed=false;p.rising=false}else if(p.coyote<=0&&p.jumps===0)p.jumps=1;
@@ -434,7 +449,7 @@ function updatePlayer(dt){if(cheatOn&&P){stats.assist=1;if(CH('infDash')){P.stam
  if(p.rising&&!isHeld('jump')&&p.vy<-210){p.vy=-210;p.rising=false}if(p.vy>=0)p.rising=false;
  // 冲刺
  if(buf.dash>0&&p.dashCd<=0&&p.stam>=1&&p.hurt<=0){buf.dash=0;p.dash=.17;p.dashCd=.3;p.stam-=1;p.dashUsed=true;p.dashId++;p.vx=(dir||p.face)*740;p.face=dir||p.face;p.vy=0;p.inv=Math.max(p.inv,.2);p.slam=false;AudioFX.sfx('dash');emit(p.x+p.w/2,p.y+p.h/2,GFX.B(R.biome).accent,10,120,.3,0)} else if(buf.dash>0&&p.stam<1&&p.hurt<=0)p.noStam=.3;
- if(p.dash>0){p.dash-=dt;p.vx=p.face*740;p.vy=0;p.trail.push({x:p.cx,y:p.cy,f:p.face,t:.22});}
+ if(p.dash>0){p.dash-=dt;p.vx=p.face*740;p.vy=0;p.trail.push({x:p.cx,y:p.cy,f:p.face,t:.22,ride:!!p.ride});}
  // 攻击
  if(buf.attack>0&&p.atkCd<=0&&p.hurt<=0){buf.attack=0;if(dn&&!p.ground){p.slam=true;p.vy=900;p.vx*=.3;AudioFX.sfx('dash');p.dash=0}else{p.atk=.22;p.atkCd=.28;p.swing++;AudioFX.sfx('slash')}}
  // 远程：粉笔（L / 手柄 LB·RT / 触屏「粉笔」）
@@ -453,6 +468,7 @@ function updatePlayer(dt){if(cheatOn&&P){stats.assist=1;if(CH('infDash')){P.stam
  p.vx+=(p.ax||0)*dt;if(R.kn){var vcap=p.dash>0?520:330;if(p.vx>vcap)p.vx=vcap;else if(p.vx<-vcap)p.vx=-vcap} /* 骑士战限速：普通 330、冲刺 520（原冲刺 740） */var vxo=p.vx;moveX(p,p.vx*dt);moveY(p,p.vy*dt);
  if(p.ground&&!p.wasGround){if(p.slam){slamLand()}else if(p.fall>260){p.sx=1.22;p.sy=.8;AudioFX.sfx('land');shake=Math.max(shake,Math.min(4,p.fall/250));emit(p.x+p.w/2,p.y+p.h,'#dfeef3',Math.min(10,p.fall/90|0),110,.4)}}
  if(p.ground)p.slam=false;
+ if(p.ride){p.roll=(p.roll||0)+Math.abs(p.vx)*dt/6;if(p.ground&&Math.abs(p.vx)>120&&Math.random()<.25)emit(p.x+p.w/2-p.face*26,p.y+p.h-3,'#c9f7d5',1,40,.35,0)}
  // 弹簧
  for(i=0;i<R.springs.length;i++){var s=R.springs[i];if(p.vy>=0&&p.x+p.w>s.x&&p.x<s.x+s.w&&p.y+p.h>=s.y+s.h-12&&p.y+p.h<=s.y+s.h+14){p.vy=-820;p.ground=false;p.jumps=1;p.slam=false;s.sq=1;AudioFX.sfx('bounce');emit(s.x+s.w/2,s.y,'#8bf3df',10,140)}}
  // 安全点
@@ -521,7 +537,14 @@ function toggleSwitch(s){if(s.on)return;s.on=true;AudioFX.sfx('switch');emit(s.x
 function doInteract(){var p=P,cx=p.x+p.w/2,cy=p.y+p.h/2,i;
  for(i=0;i<R.npcs.length;i++){var n=R.npcs[i];if(Math.abs(cx-(n.x+n.w/2))<62&&Math.abs(cy-(n.y+n.h/2))<60){n.face=cx<n.x+n.w/2?-1:1;if(window.DLCX)DLCX.onTalk(n);say(n);return}}
  for(i=0;i<R.signs.length;i++){var s=R.signs[i];if(Math.abs(cx-(s.x+s.w/2))<60&&Math.abs(cy-(s.y+s.h/2))<60){if(s.kind==='talkonce'||s.kind==='talkmulti'){talkBox(s);return}if(window.DLCX&&DLCX.isQuiz(s.say)){DLCX.quiz(s);return}startDialog(parseDialog(s.say||'路牌：……','sign'),null);return}}
- for(i=0;i<R.switches.length;i++){var w=R.switches[i];if(!w.on&&Math.abs(cx-(w.x+w.w/2))<56&&Math.abs(cy-(w.y+w.h/2))<60){toggleSwitch(w);return}}}
+ for(i=0;i<R.switches.length;i++){var w=R.switches[i];if(!w.on&&Math.abs(cx-(w.x+w.w/2))<56&&Math.abs(cy-(w.y+w.h/2))<60){toggleSwitch(w);return}}
+ if(p.ride){dismount();return}
+ var sc0=nearScooter();if(sc0){sc0.used=true;p.ride=sc0;p.roll=0;p.sx=1.18;p.sy=.84;AudioFX.sfx('select');emit(cx,p.y+p.h,'#7dff9a',14,150,.4);toast('骑上绿色电瓶车！再按「互动」下车',1800)}}
+/* ---------- 绿色电瓶车：跳跃物理与步行完全一致，只是跑得更快 ---------- */
+function nearScooter(){var p=P,i;for(i=0;i<R.scooters.length;i++){var s=R.scooters[i];if(!s.used&&Math.abs(p.x+p.w/2-(s.x+s.w/2))<50&&Math.abs(p.y+p.h-(s.y+s.h))<40)return s}return null}
+function dismount(force){var p=P,s=p.ride;if(!s)return;if(!force&&(!p.ground||p.standOn||nearHazard(p))){toast('停稳在安全的地面上才能下车',1200);return}
+ /* 强制下车（爬藤）时车回到原位，避免停在半空 */
+ if(force){s.x=s.x0;s.y=s.y0}else{s.x=p.x+p.w/2-s.w/2;s.y=p.y+p.h-s.h}s.used=false;p.ride=null;p.vx=0;AudioFX.sfx('select')}
 /* ---------- 敌人 ---------- */
 function solidAt(px,py){return isSolid(cellAt(Math.floor(px/T),Math.floor(py/T)))}
 function groundAt(px,py){var v=cellAt(Math.floor(px/T),Math.floor(py/T));return isSolid(v)||v===2}
@@ -640,11 +663,18 @@ function nearInteract(){if(!P||!R)return null;var cx=P.x+P.w/2,cy=P.y+P.h/2,i,o;
  for(i=0;i<R.signs.length;i++){o=R.signs[i];if(o.kind==='talkonce'&&o.talked)continue;if(Math.abs(cx-(o.x+o.w/2))<60&&Math.abs(cy-(o.y+o.h/2))<60)return{x:o.x+o.w/2,y:o.y-12,t:'查看'}}
  for(i=0;i<R.switches.length;i++){o=R.switches[i];if(!o.on&&Math.abs(cx-(o.x+o.w/2))<56&&Math.abs(cy-(o.y+o.h/2))<60)return{x:o.x+o.w/2,y:o.y-14,t:'拉动'}}
  if(!P.climb)for(i=0;i<R.vines.length;i++){o=R.vines[i];if(Math.abs(cx-(o.x+o.w/2))<18&&P.y+P.h*.7>o.y&&P.y<o.y+o.h-14)return{x:o.x+o.w/2,y:P.y-18,t:'攀爬'}}
+ if(!P.ride&&(o=nearScooter()))return{x:o.x+o.w/2,y:o.y-4,t:'骑车'};
  return null}
+/* 环境光影：灯具暖光、车头灯、主角周围的柔光（受「光晕」画面开关控制） */
+var LIGHTS={lamp:['#ffd98a',70,.34,.5],lantern:['#ffa860',60,.34,.5],torch:['#ff9a50',80,.36,.3],partytree:['#ffe6a0',100,.2,.5],snowhouse:['#ffc46a',90,.26,.72],clocktower:['#bcd4ff',140,.16,.2],firetower:['#ffcf80',80,.2,.2],lamppost:['#ffd98a',110,.3,.1]};
+function drawLights(t,vis){R.decor.forEach(function(d){var l=LIGHTS[d.kind];if(l&&vis(d))GFX.glow(g,d.x+d.w/2,d.y+d.h*l[3],l[1],l[0],l[2]*(.92+.08*Math.sin(t*3+d.x)))});
+ R.checks.forEach(function(c){if(c.lit&&vis(c))GFX.glow(g,c.x+c.w/2,c.y+10,90,'#ffe27a',.3)});
+ if(P&&state!=='dead'){GFX.glow(g,P.x+P.w/2,P.y+P.h/2,70,'#cfe8ff',.14);if(P.ride)GFX.glow(g,P.x+P.w/2+P.face*46,P.y+P.h-16,56,'#fff3a0',.34)}}
 var interactBtn=document.querySelector('[data-act="interact"]');
 function render(){g.setTransform(dpr,0,0,dpr,0,0);
  if(!R){drawBgSafe('snow',time*30,0);try{drawWeather('snow')}catch(e){}return}
  var b=GFX.B(R.biome),i,o,t=time;drawBgSafe(R.biome,cam.x,cam.y);g.fillStyle=b.sky[0];g.globalAlpha=.28;g.fillRect(0,0,W,H);g.globalAlpha=1;
+ if(GFX.fx.atmo){FXScene.sky(g,R.biome,W,H,t,cam.x);FXMotion.fireworks(g,R.biome,W,H,t)}
  var sx=(Math.random()-.5)*shake,sy=(Math.random()-.5)*shake*.6;
  g.setTransform(dpr*sc,0,0,dpr*sc,Math.round((-cam.x+sx)*sc*dpr),Math.round((-cam.y+sy)*sc*dpr));
  var vx0=cam.x-64,vx1=cam.x+vw+64,vy0=cam.y-96,vy1=cam.y+vh+96;function vis(o){var ex=o.ex||0,ey=o.ey||0;return o.x+o.w+ex>vx0&&o.x-ex<vx1&&(!(o.h>0)||(o.y+o.h+ey>vy0&&o.y-ey<vy1))} /* ex/ey：物件画出来的范围比底座大（摆锤左右甩、冲头向下伸）时，用整体范围判断是否在屏幕内 */
@@ -663,16 +693,21 @@ function render(){g.setTransform(dpr,0,0,dpr,0,0);
  if(R.boss&&!R.boss.dead){g.save();if(R.boss.state==='dying')g.globalAlpha=Math.sin(t*40)>0?1:.35;GFX.boss(g,R.boss,t);g.restore()}
  R.chalk.forEach(function(q){GFX.chalk(g,q,t)});
  R.proj.forEach(function(q){if(q.car){GFX.drawCar(g,q,time);return}var fk=q.fade>0?Math.max(0,q.fade/(q.fadeMax||.28)):1,rr=q.r*(.5+.5*fk);g.save();g.globalAlpha=fk;GFX.glow(g,q.x,q.y,rr*3,q.col,.55);g.fillStyle='#fff';g.beginPath();g.arc(q.x,q.y,rr*.55,0,6.283);g.fill();g.fillStyle=q.col;g.globalAlpha=.85*fk;g.beginPath();g.arc(q.x,q.y,rr,0,6.283);g.fill();g.restore()});
+ if(fxOn('glow')){FXScene.pools(g,R,t,vx0,vx1,vy0,vy1,LIGHTS);FXScene.ground(g,R,P,t,vis)}
+ R.scooters.forEach(function(s){if(!s.used&&vis(s))GFX.scooter(g,s.x+s.w/2,s.y+s.h,t,0,false)});
  if(window.DLCX)DLCX.drawWorld(g,t);if(P&&!(state==='dead'&&P.dead<1.2)){P.cx=P.x+P.w/2;P.cy=P.y+P.h;
-  for(i=P.trail.length-1;i>=0;i--){var tr=P.trail[i];GFX.hero(g,{cx:tr.x,cy:tr.y,face:tr.f,vx:400,vy:0,ground:true,anim:P.anim,state:'dash',atk:0},t,b.accent,tr.t*1.6)}
+  for(i=P.trail.length-1;i>=0;i--){var tr=P.trail[i];GFX.hero(g,{cx:tr.x,cy:tr.y,face:tr.f,vx:400,vy:0,ground:true,ride:tr.ride,roll:P.roll,anim:P.anim,state:'dash',atk:0},t,b.accent,tr.t*1.6)}
   var al=P.inv>0&&P.dash<=0&&Math.floor(t*16)%2?.35:1;GFX.hero(g,P,t,b.accent,al);
   if(P.atk>0){var pr=1-P.atk/.22;g.save();g.translate(P.x+P.w/2,P.y+P.h*.45);g.scale(P.face,1);g.globalAlpha=Math.min(1,P.atk*7);g.strokeStyle=b.accent;g.lineWidth=7;g.lineCap='round';g.beginPath();g.arc(8,0,40,-1.3+pr*.6,-1.3+pr*.6+2.2*Math.min(1,pr*2.5));g.stroke();g.strokeStyle='#fff';g.lineWidth=2.5;g.beginPath();g.arc(8,0,40,-1.2+pr*.6,-1.2+pr*.6+2*Math.min(1,pr*2.5));g.stroke();g.restore()}
   if(P.slam){g.strokeStyle='#ffd28a';g.globalAlpha=.8;g.lineWidth=4;g.beginPath();g.moveTo(P.x+4,P.y-14);g.lineTo(P.x+4,P.y-40);g.moveTo(P.x+P.w-4,P.y-14);g.lineTo(P.x+P.w-4,P.y-40);g.stroke();g.globalAlpha=1}}
  parts.forEach(function(p){g.globalAlpha=Math.max(0,Math.min(1,p.life/p.max*1.5));g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,p.r*Math.max(.3,p.life/p.max),0,6.283);g.fill()});g.globalAlpha=1;
+ if(fxOn('glow'))drawLights(t,vis);
+ FXMotion.world(g,R,P,t,state==='play');
  var ni=state==='play'?nearInteract():null;if(ni){g.save();g.translate(ni.x,ni.y+Math.sin(t*5)*3);var touchy=document.body.classList.contains('touch'),lab=(touchy||!prefs.keys.interact.length?'':keyName(prefs.keys.interact[0])+' ')+ni.t;g.font='bold 12px "Noto Sans SC",sans-serif';g.textAlign='center';var ww=g.measureText(lab).width+18;g.fillStyle='rgba(8,24,38,.88)';g.beginPath();g.roundRect(-ww/2,-22,ww,22,11);g.fill();g.strokeStyle=b.accent;g.lineWidth=1.5;g.stroke();g.fillStyle='#e5fffb';g.fillText(lab,0,-6.5);g.restore()}
  if(interactBtn)interactBtn.classList.toggle('ready',!!ni);
  g.setTransform(dpr,0,0,dpr,0,0);if(fxOn('weather'))drawWeather(R.biome);
  if(fxOn('vig')){if(!vig||vig.w!==W||vig.h!==H){vig=GFX.mk(Math.max(1,W),Math.max(1,H));vig.w=W;vig.h=H;var vg=vig.getContext('2d'),rg=vg.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);rg.addColorStop(0,'rgba(0,0,0,0)');rg.addColorStop(1,'rgba(0,0,0,.45)');vg.fillStyle=rg;vg.fillRect(0,0,W,H)}g.drawImage(vig,0,0,W,H)}
+ if(fxOn('glow'))FXScene.grade(g,R.biome,W,H);
  if(P&&P.hp===1&&state==='play'){g.fillStyle='rgba(255,40,70,'+(.08+Math.sin(t*5)*.05)+')';g.fillRect(0,0,W,H)}
  if(window.DLCX)DLCX.drawScreen(g,W,H,t);if(flashA>0){g.fillStyle='rgba(255,255,255,'+flashA+')';g.fillRect(0,0,W,H)}
  var bb=R.boss;if(bb&&bb.type==='paradox'&&bb.started&&!bb.dead){DLCX.drawBossHud(g,bb,W,H)}else if(bb&&bb.type==='midnight'&&bb.started&&!bb.dead&&window.NYX&&NYX.drawBossHud){NYX.drawBossHud(g,bb,W,H)}else if(bb&&bb.started&&!bb.dead){var cl=document.body.classList.contains('ui-cluster'),bw=Math.min(cl?600:520,W*(cl?.42:document.body.classList.contains('touch')?.42:.6)),bx=(W-bw)/2,by=cl?Math.round(70*Math.max(1,Math.min(1.75,Math.min(W,H)/700))):(document.body.classList.contains('touch')?84:H-56);g.fillStyle='rgba(6,14,24,.75)';g.beginPath();g.roundRect(bx-12,by-26,bw+24,44,12);g.fill();g.fillStyle='#ffe9d9';g.font='bold 13px "Noto Sans SC",sans-serif';g.textAlign='left';g.fillText(bb.label,bx,by-8);g.textAlign='right';g.fillStyle='#ffb79a';g.fillText(['','第二阶段','狂暴'][bb.phase]||'',bx+bw,by-8);g.fillStyle='#3a1f26';g.beginPath();g.roundRect(bx,by,bw,9,5);g.fill();g.fillStyle=bb.flash>0?'#fff':'#ff6a4f';g.beginPath();g.roundRect(bx,by,Math.max(0,bw*bb.hp/bb.max),9,5);g.fill();g.textAlign='start'}
@@ -696,8 +731,8 @@ function banner(a,b2,c){var el=$('banner');$('bnA').textContent=a;$('bnB').textC
 function roomMusic(){var d=R.bossDef;return d&&!(d.p&&d.p.boss==='knight'&&!(R.kn&&R.kn.cued))?'boss':R.biome} /* 倦怠骑士的 Boss 曲等开场那一刀砍下去才响 */
 var eggRoom=false,eggNext=0; /* 彩蛋房：第五章换房间时 10% 概率进入，每个存档只进一次（记在 stats.egg） */
 function enterLevel(c,l){try{enterLevelRaw(c,l)}catch(e){console.error('地图加载失败，重试一次',e);try{enterLevelRaw(c,l)}catch(e2){console.error(e2);backToTitle('地图加载失败，已返回主页面')}}}
-function backToTitle(msg){fadeBusy=false;var f=$('fade');if(f)f.classList.remove('on');dlg.active=false;dlg.done=null;$('dialog').classList.add('hidden');try{if(window.DLCX)DLCX.leaveRoom()}catch(e){}try{titleScreen()}catch(e){console.error(e)}if(msg)toast(msg,3200)}
-function enterLevelRaw(c,l){if(window.CH5X)CH5X.cleanup();if(window.DLCX)DLCX.leaveRoom();ci=c;li=l;$('story').classList.add('hidden');story.cb=null;dlg.active=false;dlg.done=null;$('dialog').classList.add('hidden');var ch=campaign.chapters[c],lv=eggRoom&&ch.egg?ch.egg:ch.levels[l];R=buildRoom(lv);R.tileCanvas=bakeTiles(R);P=newPlayer(R.spawn.x,R.spawn.y);parts=[];buf={};hitstop=0;shake=0;flashA=0;
+function backToTitle(msg){setProgram(false);fadeBusy=false;var f=$('fade');if(f)f.classList.remove('on');dlg.active=false;dlg.done=null;$('dialog').classList.add('hidden');try{if(window.DLCX)DLCX.leaveRoom()}catch(e){}try{titleScreen()}catch(e){console.error(e)}if(msg)toast(msg,3200)}
+function enterLevelRaw(c,l){if(window.CH5X)CH5X.cleanup();if(window.DLCX)DLCX.leaveRoom();ci=c;li=l;$('story').classList.add('hidden');story.cb=null;dlg.active=false;dlg.done=null;$('dialog').classList.add('hidden');setProgram(false);var ch=campaign.chapters[c],lv=eggRoom&&ch.egg?ch.egg:ch.levels[l];R=buildRoom(lv);R.tileCanvas=bakeTiles(R);P=newPlayer(R.spawn.x,R.spawn.y);parts=[];buf={};hitstop=0;shake=0;flashA=0;
  hideMenus();show('hud',true);applyPrefs();setHud();hearts();updateCamera(0,true);AudioFX.play(roomMusic());state='play';
  if(R.lv.egg)banner('','',lv.intro);else banner(TEST?'试玩关卡':'第'+'一二三四五六七八九十'.charAt(c)+'章 · '+ch.name,lv.name,lv.intro||lv.objective);if(!TEST)saveGame(true)}
 function startChapter(c){ci=c;unlocked=Math.max(unlocked,c);var ch=campaign.chapters[c];AudioFX.play(ch.biome);showStory(ch.intro||[],ch.biome,function(){fade(function(){enterLevel(c,0)})})}

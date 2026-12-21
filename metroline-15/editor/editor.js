@@ -209,6 +209,7 @@ function drawObj(x,o,biome,t,lvlH){var c=INFO[o.kind],p=o.props||{};if(!c)return
 function drawObj2(x,o,biome,t,lvlH){var c=INFO[o.kind],d=px(o),p=o.props||{};if(!c)return;
   if(c.g==='enemy'&&o.kind!=='boss'){d.face=-1;d.alpha=.85;d.aim=Math.PI;d.flash=0;d.windup=0;d.charge=0;GFX.enemy(x,d,t,biome)}
   else if(o.kind==='boss'){GFX.boss(x,{type:p.boss||'lava',tex:p.tex,x:d.x,y:d.y,w:d.w,h:d.h,state:'idle',face:-1,flash:0},t)}
+  else if(o.kind==='scooter'){GFX.scooter(x,d.x+d.w/2,d.y+d.h,t,0,false)}
   else if(c.g==='npc'){GFX.npc(x,p.tex?o.kind+'#'+p.tex:o.kind,d.x,d.y,d.w,d.h,t,1)}
   else if(o.kind==='spawn'){GFX.hero(x,{cx:d.x+d.w/2,cy:d.y+d.h,face:1,vx:0,vy:0,ground:true,anim:0,state:'idle',atk:0,sx:1,sy:1},t,GFX.B(biome).accent)}
   else if(o.kind==='trigger'){x.save();x.setLineDash([6,5]);x.strokeStyle='#ffffffaa';x.lineWidth=2;x.strokeRect(d.x+1,d.y+1,d.w-2,d.h-2);x.fillStyle='#ffffff14';x.fillRect(d.x,d.y,d.w,d.h);x.setLineDash([]);x.fillStyle='#fff';x.font='bold 12px sans-serif';x.textAlign='center';x.fillText('💬 剧情触发',d.x+d.w/2,d.y+d.h/2+4);x.restore()}
