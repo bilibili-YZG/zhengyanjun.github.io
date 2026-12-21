@@ -6,8 +6,8 @@ L15.addLevel('ny1',5,L15.R("05 · 钟楼广场",'t_ny1',120,26,"把最后一批�
  b.o('bunting',0,3,{},{w:24});b.o('bunting',24,3,{},{w:24});b.o('bunting',48,3,{},{w:24});b.o('bunting',72,3,{},{w:24});b.o('bunting',96,3,{},{w:24});
  b.o('clocktower',112,G-12,{});b.o('snowhouse',2,G-5,{});b.o('partytree',11,G-6,{});b.o('partytree',56,G-6,{});b.o('partytree',78,G-6,{});
  b.o('stagebanner',24,7,{},{w:12,h:2});b.o('stagebanner',104,6,{},{w:10,h:2});
- b.o('balloons',18,G-4,{});b.o('balloons',69,G-4,{});b.o('firetower',88,G-6,{});b.o('giftpile',110,G-1,{});
- for(var x=4;x<118;x+=8){b.o('lamp',x,5)}
+ b.o('firetower',88,G-6,{});
+ for(var x=18;x<118-6;x+=18){b.on('lamp',x,G)}
 
  /* ---------- 广场入口（0-20） ---------- */
  b.on('host',6,G,{},{say:S('报幕员：老师，您来啦！五条街的礼物都快到齐了，钟楼广场的舞台正在等您。','报幕员：舞台上的灯亮起来，跨年联欢会的最后一个节目才能开始。','报幕员：守钟人在钟楼门口等您——可他说，大钟今晚好像不太对劲……')});

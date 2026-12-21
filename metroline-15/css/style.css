@@ -338,3 +338,9 @@ label>.gslider:not(.row .gslider){display:inline-flex;width:190px;vertical-align
 .story.program .story-box p{font-size:clamp(19px,2.6vw,32px);font-weight:900;text-align:center;color:#fff3d2}
 .story.program .story-box::after{content:"";display:block;height:6px;margin-top:10px;border-radius:3px;background:var(--warm);transform-origin:left;transform:scaleX(var(--hold))}
 .story.program .story-skip{display:none}
+
+/* 风雪横扫转场（替换黑圈） */
+.fade{clip-path:none;left:-30%;right:-30%;opacity:1;background:repeating-linear-gradient(172deg,transparent 0 17px,rgba(255,255,255,.22) 18px 19px,transparent 20px 41px),linear-gradient(90deg,transparent,#b9d4f2 12%,#eef7ff 30%,#6f8fc4 55%,#eef7ff 70%,#b9d4f2 88%,transparent);transform:translateX(130%);animation:sweepOut .42s ease-out;transition:none}
+.fade.on{clip-path:none;transform:translateX(0);animation:sweepIn .36s ease-in}
+@keyframes sweepIn{from{transform:translateX(130%)}to{transform:translateX(0)}}
+@keyframes sweepOut{from{transform:translateX(0)}to{transform:translateX(-130%)}}
