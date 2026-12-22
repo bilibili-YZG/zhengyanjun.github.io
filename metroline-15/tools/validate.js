@@ -7,11 +7,11 @@ var fs=require('fs'),path=require('path');
 require('../js/data/defs.js');require('../js/data/level-builder.js');require('../js/data/dlc-kit.js');require('../js/data/metro-kit.js');
 fs.readdirSync(path.join(__dirname,'../js/levels')).filter(function(f){return /\.js$/.test(f)}).sort().forEach(function(f){require('../js/levels/'+f)});
 require('../js/data/campaign.js');
-require('../js/data/dlc-campaign.js');require('../js/data/dlc-subway.js');require('../js/data/dlc-newyear.js');
+require('../js/data/dlc-campaign.js');require('../js/data/dlc-subway.js');require('../js/data/dlc-newyear.js');require('../js/data/dlc-star.js');
 var L=window.L15,T=L.T,warns=0,errs=0,total=0;
 function solid(v){return v===1||v===3||v===4||v===5}
 /* 主线 + DLC（未竟之梦 / 地铁历险 / 雪镇跨年）；DLC 的规则略有不同，Boss 只在最后一章最后一间 */
-[[window.CAMPAIGN_DEFAULT,false],[window.CAMPAIGN_DLC,true],[window.CAMPAIGN_SUBWAY,true,'metro'],[window.CAMPAIGN_NEWYEAR,true,'ny']].forEach(function(pair){var C=pair[0],isDLC=pair[1],isMetro=pair[2]==='metro',isNy=pair[2]==='ny';
+[[window.CAMPAIGN_DEFAULT,false],[window.CAMPAIGN_DLC,true],[window.CAMPAIGN_SUBWAY,true,'metro'],[window.CAMPAIGN_NEWYEAR,true,'ny'],[window.CAMPAIGN_STAR,true]].forEach(function(pair){var C=pair[0],isDLC=pair[1],isMetro=pair[2]==='metro',isNy=pair[2]==='ny';
 if(isDLC)console.log('\n—— DLC：'+C.name+' ——');
 C.chapters.forEach(function(ch,ci){ch.levels.forEach(function(lv,li){total++;var tag=(isDLC?'D':'')+(ci+1)+'-'+(li+1)+' '+lv.name,out=[];
  var W=lv.width,H=lv.height;function cell(x,y){if(x<0||x>=W)return 1;if(y<0||y>=H)return 0;return lv.cells[y][x]||0}
@@ -19,10 +19,10 @@ C.chapters.forEach(function(ch,ci){ch.levels.forEach(function(lv,li){total++;var
  function of(k){return O.filter(function(o){return o.kind===k})}
  var sp=of('spawn'),ex=of('exit');
  if(!isDLC&&ch.levels.length!==6)out.push('E 本章房间数不是 6');
-  if(isDLC&&!isMetro&&!isNy&&ch.levels.length!==4)out.push('E DLC 每个部分应有 4 关');
+  if(isDLC&&!isMetro&&!isNy&&C!==window.CAMPAIGN_STAR&&ch.levels.length!==4)out.push('E DLC 每个部分应有 4 关');
   if(isNy&&ci===0&&ch.levels.length!==6)out.push('E 雪镇欢庆应有 6 关');
   if(isNy&&ci===1&&ch.levels.length!==1)out.push('E 零点倒数应有 1 关（钟楼 Boss）');
- var hasBoss=of('boss').length>0,wantBoss=isMetro?(ci===2&&li===2):isDLC?(ci===C.chapters.length-1&&li===ch.levels.length-1):(li===ch.levels.length-1);
+ var hasBoss=of('boss').length>0,wantBoss=C===window.CAMPAIGN_STAR?((ci===1||ci===3)&&li===ch.levels.length-1):isMetro?(ci===2&&li===2):isDLC?(ci===C.chapters.length-1&&li===ch.levels.length-1):(li===ch.levels.length-1);
  if(wantBoss!==hasBoss)out.push('E '+(wantBoss?'这一间应有 Boss':(isDLC?'DLC 只有最后一间才放 Boss':'只有每章最后一间才放 Boss')));
  of('gate').forEach(function(g){if(!lv.links.some(function(k){return k.to===g.id}))out.push('E 闸门没有连开关 @'+g.x+','+g.y)});
  if(sp.length!==1)out.push('E 出生点数量='+sp.length);if(ex.length!==1)out.push('E 出口数量='+ex.length);
@@ -45,7 +45,10 @@ C.chapters.forEach(function(ch,ci){ch.levels.forEach(function(lv,li){total++;var
  });
  /* 礼花筒（popper）把人向上弹：第一下就能弹起约 7 格，还可以接二段跳，可达性模型给到 10 格。 */
  var boost=[];O.forEach(function(o){if(o.kind==='spring'||o.kind==='vent'||o.kind==='popper')boost.push(o)});
+ var LG=O.filter(function(o){return o.kind==='lowg'});
+ function low(n){return LG.some(function(z){return n.x>=z.x&&n.x<z.x+z.w&&n.r>z.y&&n.r<=z.y+z.h})}
  function reach(a,b){var dx=Math.abs(b.x-a.x),rise=a.r-b.r;
+  if(low(a)&&rise<=9&&dx<=9)return true; /* 低重力场：重力 ×0.45 */
   if(a.t==='v'||b.t==='v'){if(dx<=((a.t==='v')?5:3)&&rise<=((a.t==='v')?6:5))return true}
    var bo=null;for(var bi=0;bi<boost.length;bi++){var o=boost[bi];if(a.x>=o.x-1&&a.x<=o.x+o.w&&a.r>=o.y&&a.r<=o.y+3){bo=o;break}}
    if(bo&&rise<=(bo.kind==='popper'?10:7)&&dx<=5)return true;
@@ -101,7 +104,7 @@ C.chapters.forEach(function(ch,ci){ch.levels.forEach(function(lv,li){total++;var
  }
  ex.forEach(function(e){if(start&&!near(e.x,e.y,e.w,e.h,1,1.5,1.5))out.push('E 出口够不着 @'+e.x+','+e.y)});
  var unreachShards=0;O.forEach(function(o){if(!start)return;
-   if(o.kind==='shard'||o.kind==='blueshard'||o.kind==='yellowshard'||(isNy&&o.kind==='gift')){if(!q.some(function(a){return Math.abs(a.x-o.x)<=2&&a.r-o.y<=4.6&&a.r-o.y>=-3}))out.push('W 碎片可能够不着 @'+o.x+','+o.y)}
+   if(o.kind==='shard'||o.kind==='blueshard'||o.kind==='yellowshard'||(isNy&&o.kind==='gift')){if(!q.some(function(a){return Math.abs(a.x-o.x)<=2&&a.r-o.y<=(low(a)?9:4.6)&&a.r-o.y>=-3}))out.push('W 碎片可能够不着 @'+o.x+','+o.y)}
   if(o.kind==='switch'||o.kind==='plate'){if(!near(o.x,o.y,o.w,o.h,1,1.5,1.5))out.push('E 开关够不着 @'+o.x+','+o.y)}
   if(o.kind==='heart'||o.kind==='checkpoint'){if(!q.some(function(a){return Math.abs(a.x-o.x)<=2&&a.r-o.y<=5&&a.r-o.y>=-3}))out.push('W '+o.kind+' 可能够不着 @'+o.x+','+o.y)}});
  var sh=of(isNy?'gift':isMetro?'yellowshard':isDLC?'blueshard':'shard').length;

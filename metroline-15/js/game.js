@@ -38,7 +38,7 @@ var campaign=window.CAMPAIGN_DEFAULT,customCampaign=false;
 if(TEST){var tl=LS.get(L15.STORAGE.test);if(tl&&tl.themes)L15.registerThemes(tl.themes);if(tl&&tl.level)campaign={name:'试玩',prologue:[],epilogue:[],chapters:[{id:'t',name:'试玩关卡',subtitle:'来自关卡工坊',biome:tl.level.background||'snow',intro:[],outro:[],levels:[tl.level]}]}}
 else{var ovc=LS.get(L15.STORAGE.campaign);if(validCampaign(ovc)){campaign=ovc;customCampaign=true;L15.registerThemes(ovc.themes)}}
 var baseCampaign=campaign;
-var SCENES={dawn:1,school:1,station:1,snow:1,forest:1,underground:1,lava:1,train:1,icecave:1,lab:1,chaos:1,ny_curtain:1,ny_town:1,ny_intermission:1,ny_clock:1,ny_midnight:1,ny_fireworks:1};
+var SCENES={sr_signal:1,sr_elevator:1,sr_orbit:1,sr_moon:1,sr_core:1,dawn:1,school:1,station:1,snow:1,forest:1,underground:1,lava:1,train:1,icecave:1,lab:1,chaos:1,ny_curtain:1,ny_town:1,ny_intermission:1,ny_clock:1,ny_midnight:1,ny_fireworks:1};
 function parsePage(s,def){var i=s.indexOf('|');if(i>0&&SCENES[s.slice(0,i)])return{scene:s.slice(0,i),text:s.slice(i+1)};return{scene:def,text:s}}
 function parseDialog(str,kind){return String(str||'').split('|').map(function(l){var m=l.match(/^([^：:]{1,10})[：:](.*)$/);return m?{who:m[1],text:m[2],kind:m[1]==='我'?'hero':kind}:{who:'',text:l,kind:kind}}).filter(function(l){return l.text})}
 /* ---------- 状态 ---------- */
@@ -65,7 +65,7 @@ function applyPrefs(){applyVol();applyCtlOp();applyHpPos();var mode=uiMode(),sho
  var c=$('controls');c.classList.toggle('hidden',!show);c.classList.toggle('cluster',mode==='cluster');c.classList.toggle('split',mode==='split');
  document.body.classList.toggle('touch',show);document.body.classList.toggle('ui-cluster',mode==='cluster');document.body.classList.toggle('ui-split',mode==='split');
  $('muteBtn').textContent=prefs.mute?'🔇':'🔊';AudioFX.setMuted(prefs.mute);applyLayout();GFX.fx.on=fxOn('glow');GFX.fx.atmo=fxOn('atmo');FX_KEYS.forEach(function(k){document.body.classList.toggle('fx-'+k+'-off',!fxOn(k))});applyFashion()}
-/* ---------- 时装（身体 4 套 + 头贴图 2 张） ---------- */
+/* ---------- 时装（身体 5 套 + 头贴图 2 张） ---------- */
 function applyFashion(){if(window.GFX&&GFX.setFashion)GFX.setFashion(prefs.outfit|0,prefs.face|0)}
 function press(n,t){buf[n]=t||.14}
 function keyHeld(a){var l=prefs.keys[a],i;for(i=0;i<l.length;i++)if(keys[l[i]])return true;return false}
@@ -301,7 +301,7 @@ function placeFix(o,lv){
   return want-o.y}
  return 0}
 function buildRoom(lv){
- L15.curBiome=lv.background||'snow';var r={lv:lv,biome:lv.background||'snow',cw:lv.width,ch:lv.height,w:lv.width*T,h:lv.height*T,cells:lv.cells,shards:[],hearts:[],checks:[],springs:[],vents:[],spores:[],vines:[],spikes:[],lavas:[],lasers:[],rubble:[],gates:[],switches:[],plates:[],movers:[],enemyDefs:[],enemies:[],npcs:[],signs:[],triggers:[],decor:[],saws:[],icicles:[],flames:[],crumbles:[],convs:[],gems:[],winds:[],scooters:[],platforms:[],exit:null,spawn:{x:2*T,y:(lv.height-3)*T},boss:null,bossDef:null,src:{},byId:{},proj:[],chalk:[],warns:[],fire:[],cp:null,bounceAnim:{},xthings:[],xblue:[]};
+ L15.curBiome=lv.background||'snow';var r={lv:lv,biome:lv.background||'snow',cw:lv.width,ch:lv.height,w:lv.width*T,h:lv.height*T,cells:lv.cells,shards:[],hearts:[],checks:[],springs:[],vents:[],spores:[],vines:[],spikes:[],lavas:[],lasers:[],rubble:[],gates:[],switches:[],plates:[],movers:[],enemyDefs:[],enemies:[],npcs:[],signs:[],triggers:[],decor:[],saws:[],icicles:[],flames:[],crumbles:[],convs:[],gems:[],winds:[],scooters:[],lowgs:[],platforms:[],exit:null,spawn:{x:2*T,y:(lv.height-3)*T},boss:null,bossDef:null,src:{},byId:{},proj:[],chalk:[],warns:[],fire:[],cp:null,bounceAnim:{},xthings:[],xblue:[]};
  var gk=gkey(),gs=got[gk]||{};
  lv.objects.forEach(function(o){var d={id:o.id,kind:o.kind,x:o.x*T,y:(o.y+placeFix(o,lv))*T,w:o.w*T,h:o.h*T,p:o.props||{},say:o.dialogue||'',label:o.label};r.byId[o.id]=d;var inf=L15.INFO[o.kind];
   switch(o.kind){
@@ -330,6 +330,7 @@ function buildRoom(lv){
   case'conveyor':d.h=Math.min(d.h,T*.6);d.conv=true;d.dirx=(d.p.dir<0?-1:1);d.sp=d.p.speed||90;d.run=true;d.pdx=0;d.pdy=0;r.convs.push(d);break;
   case'dashgem':d.gone=false;d.t=0;r.gems.push(d);break;
   case'wind':r.winds.push(d);break;
+  case'lowg':r.lowgs.push(d);break;
   case'scooter':d.x0=d.x;d.y0=d.y;d.used=false;r.scooters.push(d);break;
   case'boss':r.bossDef=d;break;
   case'sign':case'talkonce':case'talkmulti':r.signs.push(d);break;
@@ -455,7 +456,7 @@ function updatePlayer(dt){if(cheatOn&&P){stats.assist=1;if(CH('infDash')){P.stam
  // 远程：粉笔（L / 手柄 LB·RT / 触屏「粉笔」）
  if(buf.chalk>0&&p.chalkCd<=0&&p.hurt<=0&&p.dash<=0){buf.chalk=0;throwChalk()}
  // 重力
- if(p.dash<=0){var gr=(p.vy>0?2300:1900)*(p.gravS||1);if(p.slam)gr=0;p.vy=Math.min(920,p.vy+gr*dt)}
+ if(p.dash<=0){var gr=(p.vy>0?2300:1900)*(p.gravS||1)*(R.lowgs.some(function(z){return ov(p,z)})?.45:1);if(p.slam)gr=0;p.vy=Math.min(920,p.vy+gr*dt)}
  p.wasGround=p.ground;p.fall=p.vy;p.ground=false;p.onIce=false;
  // 气流
  for(i=0;i<R.vents.length;i++){var vt=R.vents[i];if(vt.on&&p.x+p.w>vt.x&&p.x<vt.x+vt.w&&p.y+p.h>vt.y-vt.reach&&p.y<vt.y+vt.h){p.vy-=3600*dt;if(p.vy<-420)p.vy=-420;p.jumps=Math.min(p.jumps,1)}}
@@ -580,8 +581,8 @@ function updateEnemies(dt){var p=P,pcx=p.x+p.w/2,pcy=p.y+p.h/2;
  });
  R.enemies=R.enemies.filter(function(e){return !e.dead||!e.temp})}
 /* ---------- Boss ---------- */
-var BOSS_ATK={train:['charge','volley','rain','charge'],ice:['charge','volley','rain'],root:['rain','volley','slam'],spore:['volley','rain','summon'],lava:['charge','volley','rain','slam']};
-var BOSS_COL={knight:'#ff3a4a',midnight:'#ffd23f',train:'#ffd27a',ice:'#bff3ff',root:'#f7f1e0',spore:'#b8ff9b',lava:'#ff9a4a'};
+var BOSS_ATK={silence:['volley','pulse','charge','rain','pulse','slam'],train:['charge','volley','rain','charge'],ice:['charge','volley','rain'],root:['rain','volley','slam'],spore:['volley','rain','summon'],lava:['charge','volley','rain','slam']};
+var BOSS_COL={silence:'#ff6fd8',knight:'#ff3a4a',midnight:'#ffd23f',train:'#ffd27a',ice:'#bff3ff',root:'#f7f1e0',spore:'#b8ff9b',lava:'#ff9a4a'};
 function updateBoss(dt){var b=R.boss;if(!b||b.dead)return;b.flash=Math.max(0,b.flash-dt);if(b.type==='paradox'&&window.DLCX){DLCX.updateBoss(b,dt);return}
  if(b.state==='dying'){b.deadT+=dt;shake=Math.max(shake,4);if(Math.random()<.5)emit(b.x+Math.random()*b.w,b.y+Math.random()*b.h,Math.random()<.5?'#fff':BOSS_COL[b.type],3,220,.8);
   if(b.deadT>2.2){if(b.type==='knight'&&window.CH5X)CH5X.onDeath(b);b.dead=true;b.deadT=0;R.bossGone=true;MM.boss(b.type);AudioFX.sfx('win');flashA=.6;emit(b.x+b.w/2,b.y+b.h/2,'#fff',60,380,1.2);toast(b.label+' 化作光点散去——出口已开启！',3200);AudioFX.play(R.biome);saveGame(true)}return}
@@ -607,6 +608,7 @@ function updateBoss(dt){var b=R.boss;if(!b||b.dead)return;b.flash=Math.max(0,b.f
   else if(b.timer<=0)endBossAtk(b);break}
 }
 function startBossAtk(b){var ph=b.phase,col=BOSS_COL[b.type],bcx=b.x+b.w/2,bcy=b.y+b.h*.45,pcx=P.x+P.w/2,pcy=P.y+P.h/2,i;b.state='atk';
+ if(b.atk==='pulse'){var N=16+ph*2,gap=Math.atan2(pcy-bcy,pcx-bcx)+(Math.random()<.5?.6:-.6);for(i=0;i<N;i++){var an=i/N*6.283,df=Math.abs(Math.atan2(Math.sin(an-gap),Math.cos(an-gap)));if(df<.42)continue;shoot(bcx,bcy,Math.cos(an)*(150+ph*20),Math.sin(an)*(150+ph*20),{col:col,r:8,life:4})}AudioFX.sfx('switch');b.timer=.6;return}
  if(b.atk==='charge'){b.vx=b.face*(420+ph*90);b.timer=2.2;AudioFX.sfx('dash')}
  else if(b.atk==='volley'){var n=3+ph*2,base=Math.atan2(pcy-bcy,pcx-bcx);AudioFX.sfx('shoot');
   for(i=0;i<n;i++){var a=base+(i-(n-1)/2)*.2,sp=b.type==='spore'?150:260;
@@ -694,6 +696,7 @@ function render(){g.setTransform(dpr,0,0,dpr,0,0);
  R.chalk.forEach(function(q){GFX.chalk(g,q,t)});
  R.proj.forEach(function(q){if(q.car){GFX.drawCar(g,q,time);return}var fk=q.fade>0?Math.max(0,q.fade/(q.fadeMax||.28)):1,rr=q.r*(.5+.5*fk);g.save();g.globalAlpha=fk;GFX.glow(g,q.x,q.y,rr*3,q.col,.55);g.fillStyle='#fff';g.beginPath();g.arc(q.x,q.y,rr*.55,0,6.283);g.fill();g.fillStyle=q.col;g.globalAlpha=.85*fk;g.beginPath();g.arc(q.x,q.y,rr,0,6.283);g.fill();g.restore()});
  if(fxOn('glow')){FXScene.pools(g,R,t,vx0,vx1,vy0,vy1,LIGHTS);FXScene.ground(g,R,P,t,vis)}
+ STARX.zones(g,R.lowgs,t);if(R.boss&&!R.boss.dead)STARX.pulse(g,R.boss,t);
  R.scooters.forEach(function(s){if(!s.used&&vis(s))GFX.scooter(g,s.x+s.w/2,s.y+s.h,t,0,false)});
  if(window.DLCX)DLCX.drawWorld(g,t);if(P&&!(state==='dead'&&P.dead<1.2)){P.cx=P.x+P.w/2;P.cy=P.y+P.h;
   for(i=P.trail.length-1;i>=0;i--){var tr=P.trail[i];GFX.hero(g,{cx:tr.x,cy:tr.y,face:tr.f,vx:400,vy:0,ground:true,ride:tr.ride,roll:P.roll,anim:P.anim,state:'dash',atk:0},t,b.accent,tr.t*1.6)}
@@ -744,7 +747,7 @@ function finishRoom(){if(R.done)return;R.done=true;AudioFX.sfx('door');state='tr
  if(li+1<ch.levels.length){var bw=ch.between&&ch.between[li],nl=li+1;
   if(bw&&bw.length)fade(function(){R=null;P=null;show('hud',false);showStory(bw,ch.biome,function(){fade(function(){enterLevel(ci,nl)})})});
   else fade(function(){enterLevel(ci,li+1)});return}
- if(inDLC){if(dlcId==='subway_adventure')MM.metroChapter('ch'+(ci+1));else if(dlcId!=='newyear_party')MM.dlcChapter('ch'+(ci+1))}unlocked=Math.max(unlocked,Math.min(ci+1,campaign.chapters.length-1));if(ci+1<campaign.chapters.length){li=0;saveGame(true,{ci:ci+1,li:0})}
+ if(inDLC){if(dlcId==='subway_adventure')MM.metroChapter('ch'+(ci+1));else if(dlcId!=='newyear_party'&&dlcId!=='star_rail')MM.dlcChapter('ch'+(ci+1))}unlocked=Math.max(unlocked,Math.min(ci+1,campaign.chapters.length-1));if(ci+1<campaign.chapters.length){li=0;saveGame(true,{ci:ci+1,li:0})}
  fade(function(){R=null;P=null;show('hud',false);showStory(ch.outro||[],ch.biome,function(){
   if(ci+1<campaign.chapters.length)startChapter(ci+1);
   else{AudioFX.play('station');showStory(campaign.epilogue||[],'station',showEnding)}})})}
@@ -758,7 +761,7 @@ function totalBlueCount(){var n=0;campaign.chapters.forEach(function(ch){ch.leve
 function showDLCEnding(){var eh=document.querySelector('#ending h2');var en=campaign.ending||{};if(eh)eh.textContent=en.title||'大梦一场';state='ending';R=null;P=null;hideMenus();show('hud',false);$('controls').classList.add('hidden');AudioFX.sfx('win');
  var tot=totalBlueCount(),sn=en.shardName||'蓝色碎片';$('endStats').innerHTML='<div><b>'+totalBlue+'</b><span>/ '+tot+' '+sn+'</span></div><div><b>'+stats.kills+'</b><span>击退的烦恼</span></div><div><b>'+stats.deaths+'</b><span>次重新出发</span></div>';
  $('endLine').textContent=totalBlue>=tot?(en.win||'所有的问题，你都问出了口。全部蓝色碎片收集完成！'):(en.lose?en.lose.replace('{n}',tot-totalBlue):'还有 '+(tot-totalBlue)+' 枚蓝色碎片留在梦里——每一枚，都是一个值得再想一想的问题。');
- unlocked=campaign.chapters.length-1;if(dlcId==='subway_adventure')MM.metroCleared(stats.deaths===0&&!stats.assist);else if(dlcId!=='newyear_party')MM.dlcCleared(stats.deaths===0);saveGame(true,{cleared:true});show('ending',true)}
+ unlocked=campaign.chapters.length-1;if(dlcId==='subway_adventure')MM.metroCleared(stats.deaths===0&&!stats.assist);else if(dlcId!=='newyear_party'&&dlcId!=='star_rail')MM.dlcCleared(stats.deaths===0);saveGame(true,{cleared:true});show('ending',true)}
 /* DLC 进度：单独存，不占用主线的 3 个存档位 */
 function dlcKey(){return 'line15-dlc-save-'+(dlcId||'x')}
 function saveDLC(extra){var s={ci:ci,li:li,unlocked:unlocked,blue:totalBlue,got:got,stats:stats,t:Date.now()};if(extra)for(var k in extra)s[k]=extra[k];var old=LS.get(dlcKey());if(old&&old.cleared&&!s.cleared)s.cleared=true;LS.set(dlcKey(),s)}
@@ -960,7 +963,7 @@ else titleScreen();
 ['pointerup','touchend','click','keydown'].forEach(function(ev){document.addEventListener(ev,function(){AudioFX.init()},true)})}
 if(window.Assets&&Assets.ready)Assets.ready(boot);else boot();
 requestAnimationFrame(frame);
-function collectBlue(d){var gk=gkey();(got[gk]=got[gk]||{})[d.id]=1;totalBlue++;$('objective').textContent=objText();if(d.kind==='yellowshard')MM.yellowShard('dlc'+ci+'-'+li,d.id);else if(d.kind!=='gift')MM.blueShard('dlc'+ci+'-'+li,d.id);$('shardNum').textContent=totalBlue;AudioFX.sfx('shard');var yl=d.kind==='yellowshard',gf=d.kind==='gift';emit(d.x+16,d.y+16,gf?'#ff6a8a':yl?'#ffd84a':'#6db8ff',18,220);toast((gf?'🎁 礼物':'◆ '+(yl?'黄色水晶':'蓝色碎片'))+' +1（'+totalBlue+'）',1400)}
+function collectBlue(d){var gk=gkey();(got[gk]=got[gk]||{})[d.id]=1;totalBlue++;$('objective').textContent=objText();if(d.kind==='yellowshard')MM.yellowShard('dlc'+ci+'-'+li,d.id);else if(d.kind!=='gift'&&dlcId!=='star_rail')MM.blueShard('dlc'+ci+'-'+li,d.id);$('shardNum').textContent=totalBlue;AudioFX.sfx('shard');var yl=d.kind==='yellowshard',gf=d.kind==='gift';emit(d.x+16,d.y+16,gf?'#ff6a8a':yl?'#ffd84a':'#6db8ff',18,220);toast((gf?'🎁 礼物':'◆ '+(yl?'黄色水晶':'蓝色碎片'))+' +1（'+totalBlue+'）',1400)}
 function bossDone(){R.bossGone=true;MM.boss('paradox');flashA=.6;AudioFX.sfx('win');saveGame(true)}
 window.L15Game={setFashionPref:function(o,f){prefs.outfit=Math.max(0,Math.min(GFX.OUTFITS.length-1,o|0));prefs.face=Math.max(0,Math.min(GFX.FACES.length-1,f|0));savePrefs();applyFashion();return {outfit:prefs.outfit,face:prefs.face}},getFashionPref:function(){return {outfit:prefs.outfit,face:prefs.face}},get state(){return state},get R(){return R},get P(){return P},enterLevel:enterLevel,startChapter:startChapter,startDLCRun:startDLCRun,get inDLC(){return inDLC},get campaign(){return campaign},setCampaign:setCampaign};
 if(params.get('egg')==='1')window.addEventListener('load',function(){setTimeout(function(){hideMenus();eggRoom=true;state='play';enterLevel(4,0)},300)});

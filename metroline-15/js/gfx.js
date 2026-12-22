@@ -118,7 +118,7 @@ function drawBg(g,key,W,H,camX,camY,sc,time){
  }}
 
 /* ---------- 主角：教师骨骼动画 ---------- */
-/* 时装系统：身体 4 套（2 男 2 女）+ 头贴图 2 张（郑脸 zyj.png / 胡脸 hq.png）。
+/* 时装系统：身体 5 套（3 男 2 女）+ 头贴图 2 张（郑脸 zyj.png / 胡脸 hq.png）。
    服装由 window.L15.FASHION 提供；未注入时用默认那套（原来的白衬衫红领结）。 */
 var FACES=[{id:'zyj',n:'郑脸',src:'assets/zyj.png'},{id:'hq',n:'胡脸',src:'assets/hq.png'}];
 var faceImgs=FACES.map(function(f){var im=new Image();im.onload=function(){im._ok=true};im.src=f.src;return im});
@@ -127,7 +127,8 @@ var OUTFITS=[
  {id:'m1',n:'白衬衫',g:'男',top:'#f3f6f8',coat:'',pants:'#2a3a52',shoe:'#161c26',scarf:null,skirt:0,hair:'#2b2118',tie:'#d6363f',bag:'#8b5e3c',skin:'#ffd9b0',long:0},
  {id:'m2',n:'藏青西装',g:'男',top:'#2b3f63',coat:'#1d2c48',pants:'#1b2438',shoe:'#12161f',scarf:'#d9a441',skirt:0,hair:'#1d1710',tie:'#8fb4d8',bag:'#5a4632',skin:'#ffd9b0',long:0},
  {id:'f1',n:'米色风衣',g:'女',top:'#e6dcc4',coat:'',pants:'#6b5844',shoe:'#3a2f26',scarf:'#c96a5e',skirt:1,hair:'#3b2a1c',tie:'',bag:'#a8764e',skin:'#ffd9b0',long:1},
- {id:'f2',n:'藏青连衣裙',g:'女',top:'#33456b',coat:'',pants:'#33456b',shoe:'#1d2233',scarf:'#f0d27a',skirt:2,hair:'#241a12',tie:'',bag:'#4c5f88',skin:'#ffd9b0',long:1}
+ {id:'f2',n:'藏青连衣裙',g:'女',top:'#33456b',coat:'',pants:'#33456b',shoe:'#1d2233',scarf:'#f0d27a',skirt:2,hair:'#241a12',tie:'',bag:'#4c5f88',skin:'#ffd9b0',long:1},
+ {id:'m3',n:'绿马甲红卫衣',g:'男',top:'#d8343a',coat:'',pants:'#171a20',shoe:'#e8ecf0',scarf:null,skirt:0,hair:'#1d1710',tie:'',bag:'#3a3f4a',skin:'#ffd9b0',long:0,vest:'#2e9e55',hood:'#b8252d'}
 ];
 var curFit={outfit:0,face:0};
 function setFashion(o,f){curFit.outfit=Math.max(0,Math.min(OUTFITS.length-1,o|0));curFit.face=Math.max(0,Math.min(FACES.length-1,f|0));faceImg=faceImgs[curFit.face]}
@@ -150,6 +151,13 @@ function scooter(g,x,y,time,roll,on,squash){
  g.restore()}
 
 /* p:{face,vx,vy,ground,anim,state,dash,atk,hurt,sx,sy} 原点=脚底中心 */
+/* 羽绒马甲（绗缝线 + 高光 + 拉链）与连帽衫的帽子、抽绳；(x,y) 是躯干左上角 */
+function hoodBack(g,F,x,y){if(!F.hood)return;g.fillStyle=F.hood;g.beginPath();g.ellipse(x+3,y+1,7,5,-.35,0,6.283);g.fill()}
+function vest(g,F,x,y,w,h){if(!F.vest)return;
+ g.fillStyle=F.vest;g.beginPath();g.roundRect(x-.8,y+.5,w*.42+.8,h-2,3);g.fill();g.beginPath();g.roundRect(x+w*.58,y+.5,w*.42+.8,h-2,3);g.fill();
+ g.strokeStyle='rgba(0,0,0,.28)';g.lineWidth=.9;for(var i=1;i<3;i++){var yy=y+i*(h-2)/3+.5;g.beginPath();g.moveTo(x,yy);g.lineTo(x+w*.42,yy);g.moveTo(x+w*.58,yy);g.lineTo(x+w,yy);g.stroke()}
+ g.fillStyle='rgba(255,255,255,.28)';g.fillRect(x+1,y+2,w*.28,1.2);g.fillRect(x+w*.66,y+2,w*.24,1.2);
+ g.strokeStyle='#f1f3f5';g.lineWidth=.8;g.beginPath();g.moveTo(x+w*.45,y+2);g.lineTo(x+w*.45,y+7);g.moveTo(x+w*.57,y+2);g.lineTo(x+w*.57,y+6);g.stroke()}
 function hero(g,p,time,accent,alpha){
  var st=p.state,run=Math.min(1,Math.abs(p.vx)/200)*(p.ground?1:0),ph=p.anim*13,bob=st==='idle'?Math.sin(time*2.4)*1:0,sx=p.sx||1,sy=p.sy||1;
  var F=OUTFITS[curFit.outfit]||OUTFITS[0],FIM=faceImgs[curFit.face];
@@ -161,6 +169,7 @@ function hero(g,p,time,accent,alpha){
  if(F.scarf){g.strokeStyle=F.scarf;g.lineWidth=3.2;g.lineCap='round';g.globalAlpha*=.9;g.beginPath();g.moveTo(-4,-20+bob);g.quadraticCurveTo(-16-run*8,-18+Math.sin(time*9)*4,-22-run*10-(st==='dash'?10:0),-14+Math.sin(time*7+1)*6);g.stroke();g.globalAlpha=alpha==null?1:alpha}
  // 背包
  g.fillStyle=F.bag;g.beginPath();g.roundRect(-13,-18+bob,8,14,3);g.fill();g.fillStyle='rgba(0,0,0,.22)';g.fillRect(-13,-10+bob,8,2);
+ hoodBack(g,F,-10,-21+bob);
  // 后腿、后臂
  var legY=-8,la=sw*7,lb=-sw*7;
  limb(g,-2,legY,-2+lb*(p.ground?1:.2)-(p.ground?0:3),0-lift*(st==='climb'?0:1)+(p.ground?0:-4),4.2,F.pants);limb(g,-2+lb*(p.ground?1:.2)-(p.ground?0:3)-.5,0-lift,-2+lb*(p.ground?1:.2)+3-(p.ground?0:3),0-lift,4.4,F.shoe);
@@ -169,6 +178,7 @@ function hero(g,p,time,accent,alpha){
  g.fillStyle=F.top;g.beginPath();g.roundRect(-7,-21+bob,14,15,4);g.fill();
  if(F.tie){g.fillStyle=F.tie;g.beginPath();g.moveTo(0,-20+bob);g.lineTo(2.5,-16+bob);g.lineTo(0,-8+bob);g.lineTo(-2.5,-16+bob);g.closePath();g.fill()}
  if(F.coat){g.fillStyle=F.coat;g.beginPath();g.moveTo(-7,-21+bob);g.lineTo(-4.5,-21+bob);g.lineTo(-2.5,-6+bob);g.lineTo(-7,-6+bob);g.closePath();g.fill();g.moveTo(7,-21+bob);g.lineTo(4.5,-21+bob);g.lineTo(2.5,-6+bob);g.lineTo(7,-6+bob);g.closePath();g.fill()}
+ vest(g,F,-7,-21+bob,14,15);
  // 裙子 / 裤裙（女套）
  if(F.skirt===1){g.fillStyle=F.pants;g.beginPath();g.moveTo(-7,-9+bob);g.lineTo(7,-9+bob);g.lineTo(9.5,-2+bob);g.lineTo(-9.5,-2+bob);g.closePath();g.fill()}
  else if(F.skirt===2){g.fillStyle=F.pants;g.beginPath();g.moveTo(-7,-9+bob);g.lineTo(7,-9+bob);g.lineTo(6,-1+bob);g.lineTo(-6,-1+bob);g.closePath();g.fill()}
@@ -199,6 +209,7 @@ function rider(g,p,time,F,FIM,alpha){
  if(F.scarf){g.strokeStyle=F.scarf;g.lineWidth=3.2;g.lineCap='round';g.beginPath();g.moveTo(-13,-40);g.quadraticCurveTo(-24-spd*8,-40+Math.sin(time*11)*4,-30-spd*14,-36+Math.sin(time*8)*5);g.stroke()}
  g.fillStyle=F.bag;g.beginPath();g.roundRect(-20,-40,8,13,3);g.fill();
  g.fillStyle=F.top;g.beginPath();g.roundRect(-15,-41,14,16,4);g.fill();
+ hoodBack(g,F,-18,-41);vest(g,F,-15,-41,14,16);
  if(F.coat){g.fillStyle=F.coat;g.fillRect(-15,-39,4,13)}
  limb(g,-9,-26,4,-24,5,F.pants);limb(g,4,-24,7,-13,4.4,F.pants);limb(g,7,-13,12,-13,4.6,F.shoe);
  var atk=p.state==='attack';

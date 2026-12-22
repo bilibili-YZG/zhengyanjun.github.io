@@ -196,6 +196,8 @@ function startDLC(dlcId) {
 
 // 渲染DLC章节列表：顶部是「新冒险 / 继续」，下面是各章节（含剧情）与关卡
 function renderDLCChapterList(campaign, dlc) {
+  var box = $('dlcChapters'), eb = box.querySelector('.eyebrow'), h = box.querySelector('h2'), m = box.querySelector('p.muted');
+  if (dlc) { eb.textContent = 'DLC - ' + (dlc.subtitle || ''); h.textContent = (dlc.icon || '') + ' ' + dlc.name; m.textContent = dlc.description || ''; }
   var listEl = $('dlcChapterList');
   if (!listEl) return;
 

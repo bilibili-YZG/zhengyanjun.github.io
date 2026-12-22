@@ -19,8 +19,11 @@ function live(name,skip){var f=GFX[name];GFX[name]=function(g,e,t){if(!e||e.type
  g.save();g.translate(x+j,y);g.scale(1-s,1+s);g.translate(-x,-y);f.apply(GFX,arguments);g.restore()}}
 live('enemy');live('boss','midnight');
 /* 雪地围巾：阵风里飘起 */
-var hero=GFX.hero;GFX.hero=function(g,o,t){var b=String(L15.curBiome);if(o&&'ground' in o&&(b==='snow'||b.indexOf('t_ny')===0)){var d=o.face||1,x=o.x+o.w/2,y=o.y+o.h*.38,gu=.5+.5*Math.sin(t*.7),i;
-  g.save();g.lineCap='round';g.strokeStyle='#d8434f';g.lineWidth=5;g.beginPath();g.moveTo(x,y);for(i=1;i<=5;i++)g.lineTo(x-d*i*(4+gu*2),y+Math.sin(t*(8+gu*8)-i)*i*.9+i*(1.6-gu));g.stroke();g.restore()}
+var hero=GFX.hero,ph=0,dir=1,lt=0;GFX.hero=function(g,o,t){var b=String(L15.curBiome);if(o&&'ground' in o&&(b==='snow'||b.indexOf('t_ny')===0)){
+  var dt=Math.max(0,Math.min(.05,t-lt)),gu=.5+.5*Math.sin(t*.7),x=o.x+o.w/2,y=o.y+o.h*.4,i;lt=t;
+  ph+=dt*(6+gu*3);dir+=((o.face||1)-dir)*Math.min(1,dt*10);
+  g.save();g.lineCap='round';g.lineJoin='round';g.strokeStyle='#d8434f';g.lineWidth=5;g.beginPath();g.moveTo(x,y);
+  for(i=1;i<=6;i++)g.lineTo(x-dir*i*(3.2+gu),y+Math.sin(ph-i*.7)*i*.55+i*(1.3-gu*.8));g.stroke();g.restore()}
  hero.apply(GFX,arguments)};
 var D={cake:function(g,o,t){var x=o.x,y=o.y+o.h,w=o.w,H=o.h,i;for(i=0;i<3;i++){var ww=w*(1-i*.24),xx=x+(w-ww)/2,yy=y-H*.26*(i+1);box(g,['#e58aa4','#f4c27a','#e58aa4'][i],xx,yy,ww,H*.26,1);box(g,'#fff6ee',xx,yy,ww,5)}
   box(g,'#6fd3ff',x+w/2-2,y-H*.95,4,H*.17,1);GFX.glow(g,x+w/2,y-H,18,'#ffcf6a',.6);dot(g,'#ffdf7a',x+w/2+Math.sin(t*9),y-H,3.5)},
