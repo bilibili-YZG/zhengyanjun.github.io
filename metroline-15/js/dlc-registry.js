@@ -69,7 +69,7 @@ window.DLC_REGISTRY = [
     campaignId: 'CAMPAIGN_STAR',
     chapters: 4,
     levels: 12,
-    features: ['科幻篇 4 章 12 关：天梯基站 → 轨道舱段 → 月背中继站 → 静默核心', '新机关：低重力场', '新 Boss：静默哨兵 / 静默协议', '承接主线与三个 DLC 的全新故事'],
+    features: ['科幻篇 4 章 12 关：天梯基站 → 轨道舱段 → 月背中继站 → 静默核心', '新机关：超重电梯、真空反冲、反射镜、相位切换等', '最终 Boss：静默协议', '承接主线与三个 DLC 的全新故事'],
     difficulty: '中等',
     estimatedTime: '40-60分钟',
     version: '1.0',
