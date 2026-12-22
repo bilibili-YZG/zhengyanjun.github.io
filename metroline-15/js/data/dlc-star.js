@@ -9,7 +9,7 @@ var THEMES={
  t_sr1:{name:'天梯基站',base:'lab',sky:['#08142e','#2f6f8f'],far:'#173a56',mid:'#10283f',top:'#dff6ff',body:'#5d7f9c',dark:'#35536e',accent:'#6ff0ff',glow:'#bff8ff',music:'https://pvp.slpd.club/metroline-music/star-elevator.mp3',bpm:112},
  t_sr2:{name:'轨道舱段',base:'lab',sky:['#04060f','#23245c'],far:'#15163a',mid:'#1e2150',top:'#eef0ff',body:'#6c70a8',dark:'#41457a',accent:'#b7a6ff',glow:'#ded6ff',music:'https://pvp.slpd.club/metroline-music/star-orbit.mp3',bpm:96},
  t_sr3:{name:'月背中继站',base:'lab',sky:['#020203','#1b222c'],far:'#171c24',mid:'#222a35',top:'#e8e6df',body:'#85827a',dark:'#56544e',accent:'#ffd27a',glow:'#ffe9b0',music:'https://pvp.slpd.club/metroline-music/star-farside.mp3',bpm:90},
- t_sr4:{name:'静默核心',base:'chaos',sky:['#0a0214','#3a1040'],far:'#25082e',mid:'#340f3c',top:'#ffe6fb',body:'#7b3f7f',dark:'#4c2352',accent:'#ff6fd8',glow:'#ffc4ef',music:'https://pvp.slpd.club/metroline-music/star-core.mp3',bossMusic:'https://pvp.slpd.club/metroline-music/star-core.mp3',bpm:128}};
+ t_sr4:{name:'静默核心',base:'chaos',sky:['#0a0214','#3a1040'],far:'#25082e',mid:'#340f3c',top:'#ffe6fb',body:'#7b3f7f',dark:'#4c2352',accent:'#ff6fd8',glow:'#ffc4ef',music:'https://pvp.slpd.club/metroline-music/star-farside.mp3',bossMusic:'https://pvp.slpd.club/metroline-music/star-core.mp3',bpm:90}};
 L15.registerThemes(THEMES);
 
 function say(){return {say:S.apply(null,arguments)}}
@@ -57,8 +57,8 @@ room('sr2',1,'01 · 失重走廊','t_sr2','在低重力舱段里跃过高台',"�
 room('sr2',2,'02 · 冷却环','t_sr2','穿过结霜的冷却环',"舱壁结着霜。霜上有人用手指写过公式，又被擦掉了一半。",['frost','lowg','frost','shaft','frost'],[
  ['student','值守员：冷却环坏了，地板全是冰。','值守员：我小时候也问过“宇宙外面是什么”。现在系统说，这句话不存在。'],
  ['ai','AI助手：如果一个问题没有答案，为什么还要保存？','我：因为总有一天，问它的人会自己去找。']]);
-room('sr2',3,'03 · 静默哨站','t_sr2','击败静默哨兵，打开通往月球的通道',"哨站里一点声音都没有，连脚步声都被吃掉了。",['volt','lowg','laser','gravity'],[
- ['hologram','投影：前面是静默哨兵。它一出手，通讯就断。','投影：粉笔打得到它。对，就是您扔我们的那种。']],{hp:16,name:'静默哨兵'});
+room('sr2',3,'03 · 静默哨站','t_sr2','穿过静默哨站，打开通往月球的通道',"哨站里一点声音都没有，连脚步声都被吃掉了。",['volt','lowg','laser','gravity'],[
+ ['hologram','投影：哨站的通讯被静默协议掐断了，穿过去就能去月球。','投影：小心路上的电弧和激光，粉笔留着对付最后那个家伙。']]);
 /* ===== 第 3 章 月背中继站 ===== */
 room('sr3',1,'01 · 背面','t_sr3','在月球背面找到中继站',"这里永远看不见地球。可天线，全都朝着地球的方向。",['gap','lowg','shaft','lowg','gap'],[
  ['traveler','拾荒者：月背收不到地球，全靠中继站。','拾荒者：路远，那辆电瓶车您骑着走。','拾荒者：站名灯灭了，回家的船就找不到路。老师，您是不是找过站名？'],
@@ -85,7 +85,7 @@ var CH=[
   outro:['sr_elevator|舱门合上。窗外的城市越缩越小，最后变成一张星图。']},
  {id:'sr2',name:'轨道舱段',subtitle:'失重、结霜、一点声音都没有。',biome:'t_sr2',
   intro:['sr_orbit|三万六千公里。这是地球同步轨道——从地面看，它永远停在头顶。','sr_orbit|舱里的广播只剩电流声。'],
-  outro:['sr_orbit|哨兵碎成一片光。被它吞掉的声音一下子涌了出来：全是问号。']},
+  outro:['sr_orbit|穿过哨站，被吞掉的声音一下子涌了出来：全是问号。']},
  {id:'sr3',name:'月背中继站',subtitle:'没送出去的话，都堆在这里。',biome:'t_sr3',
   intro:['sr_moon|月球永远用同一面对着地球。背面的人说话，要靠别人转达。','sr_moon|而负责转达的中继站，已经沉默了一个月。'],
   outro:['sr_moon|天线亮起。第一条发往地球的消息是：“有人在吗？”','sr_moon|三秒钟后——信号往返需要的时间——地球回了两个字：“在呢。”']},
