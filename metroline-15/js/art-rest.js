@@ -2,7 +2,7 @@
 (function(){
 var TAU=Math.PI*2,INK='#141a33';
 function h(n){var s=Math.sin(n*71.3)*43758.5453;return s-Math.floor(s)}
-function box(g,c,x,y,w,H,line){g.fillStyle=c;g.fillRect(x,y,w,H);if(line){g.strokeStyle=INK;g.lineWidth=2;g.strokeRect(x,y,w,H)}}
+function box(g,c,x,y,w,H,line){g.fillStyle=c;g.fillRect(x,y,w,H);if(line){g.strokeStyle='rgba(0,0,0,0)';g.lineWidth=2;g.strokeRect(x,y,w,H)}}
 function dot(g,c,x,y,r){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()}
 /* far, near, 岩体, 面板, 灯色 */
 var P={dawn:['#9a7fa8','#66577f','#5c5272','#7a6d8e','#ffe2a0'],redforest:['#5a2838','#32121f','#3c2028','#56303a','#ff8a6a']};
