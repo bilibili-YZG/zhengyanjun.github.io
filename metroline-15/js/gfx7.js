@@ -17,6 +17,8 @@ function limb(g,pts,w,dark,light){g.lineCap='round';g.lineJoin='round';g.strokeS
 function vgrad(g,y0,y1,stops){var q=g.createLinearGradient(0,y0,0,y1);for(var i=0;i<stops.length;i+=2)q.addColorStop(stops[i],stops[i+1]);return q}
 function hgrad(g,x0,x1,stops){var q=g.createLinearGradient(x0,0,x1,0);for(var i=0;i<stops.length;i+=2)q.addColorStop(stops[i],stops[i+1]);return q}
 
+/* v1.2.20 甲片用单侧受光代替描边 */
+function plate(g){var r=g.createLinearGradient(-26,0,26,0);r.addColorStop(0,'rgba(200,180,255,.42)');r.addColorStop(.4,'rgba(200,180,255,.06)');r.addColorStop(1,'rgba(0,0,0,.35)');g.fillStyle=r;g.fill()}
 function drawKnight(g,b,t){
  var w=b.w,h=b.h,face=b.face||-1,st=b.state,fl=b.flash>0,ph=b.phase||0,vis=b.vis==null?1:b.vis,
   wind=st==='wind',atk=st==='atk',dash=atk&&b.atk==='dash',spin=atk&&b.atk==='spin',ex=st==='exposed',rage=st==='phase',gh=!!b.ghost,
@@ -57,7 +59,7 @@ function drawKnight(g,b,t){
  /* ---- 躯干：胸甲 + 腰带 + 腰甲 ---- */
  g.fillStyle=hgrad(g,-22,22,[0,fl?'#fff':gh?'#a32030':'#3a2e56',.45,fl?'#fff':gh?'#7a1624':'#201830',1,D]);
  g.beginPath();g.moveTo(-21,-H*.82);g.lineTo(21,-H*.82);g.quadraticCurveTo(19,-H*.58,11,-H*.38);g.lineTo(-11,-H*.38);g.quadraticCurveTo(-19,-H*.58,-21,-H*.82);g.closePath();g.fill();
- g.strokeStyle=Lt;g.lineWidth=1.4;g.stroke();
+ if(!fl&&!gh)plate(g);
  g.strokeStyle=rgba('255,255,255',.12);g.lineWidth=1.2;g.beginPath();g.moveTo(0,-H*.82);g.lineTo(0,-H*.4);g.moveTo(-16,-H*.64);g.quadraticCurveTo(0,-H*.58,16,-H*.64);g.stroke();
  for(var fp=0;fp<4;fp++){var fx=-14+fp*9.5;g.fillStyle=fp%2?M:D;g.beginPath();g.moveTo(fx,-H*.38);g.lineTo(fx+9.5,-H*.38);g.lineTo(fx+8,-H*.24-fp%2*4);g.lineTo(fx+1,-H*.24-fp%2*3);g.closePath();g.fill()}
  g.fillStyle=gh?'#a32030':'#4a3a68';g.fillRect(-14,-H*.4,28,5);if(!gh){g.fillStyle=RD;g.beginPath();g.moveTo(0,-H*.4);g.lineTo(5,-H*.375);g.lineTo(0,-H*.35);g.lineTo(-5,-H*.375);g.closePath();g.fill();halo(g,0,-H*.375,12,'255,60,76',.8)}
@@ -71,7 +73,7 @@ function drawKnight(g,b,t){
  var armF=ik(-12,-H*.76,hand1.x,hand1.y,20,19,-1);limb(g,[-12,-H*.76,armF.ex,armF.ey,armF.hx,armF.hy],9,D,M);
  g.fillStyle=gh?'#a32030':'#3a2c52';g.beginPath();g.arc(armF.hx,armF.hy,5.5,0,6.2832);g.fill();
  /* 肩甲：分层 + 尖刺 */
- function pauldron(x,y,sc){g.save();g.translate(x,y);g.scale(sc,sc);g.fillStyle=gh?'#7a1624':fl?'#fff':vgrad(g,-14,10,[0,'#4a3c6c',1,'#150f20']);g.beginPath();g.moveTo(-17,6);g.quadraticCurveTo(-18,-12,0,-14);g.quadraticCurveTo(18,-12,17,6);g.quadraticCurveTo(0,0,-17,6);g.fill();g.strokeStyle=Lt;g.lineWidth=1.3;g.stroke();
+ function pauldron(x,y,sc){g.save();g.translate(x,y);g.scale(sc,sc);g.fillStyle=gh?'#7a1624':fl?'#fff':vgrad(g,-14,10,[0,'#4a3c6c',1,'#150f20']);g.beginPath();g.moveTo(-17,6);g.quadraticCurveTo(-18,-12,0,-14);g.quadraticCurveTo(18,-12,17,6);g.quadraticCurveTo(0,0,-17,6);g.fill();if(!fl&&!gh)plate(g);
   g.fillStyle=gh?'#a32030':'#241a38';g.beginPath();g.moveTo(-15,8);g.quadraticCurveTo(0,2,15,8);g.lineTo(13,14);g.quadraticCurveTo(0,8,-13,14);g.fill();
   g.fillStyle=gh?'#ff6a76':fl?'#fff':RD2;g.beginPath();g.moveTo(-9,-11);g.lineTo(-13,-26);g.lineTo(-3,-13);g.fill();g.beginPath();g.moveTo(3,-13);g.lineTo(9,-28);g.lineTo(11,-10);g.fill();g.restore()}
  pauldron(-17,-H*.8,1);pauldron(18,-H*.82,.82);
@@ -83,7 +85,7 @@ function drawKnight(g,b,t){
    g.beginPath();g.moveTo(5,hy-20);g.bezierCurveTo(24+s*2,hy-32+sp*.4,34+len*.5,hy-8+sp,18+len,hy+4+s*7+sp);g.stroke()}}
  g.fillStyle=gh?'#7a1624':fl?'#fff':hgrad(g,-16,16,[0,'#4a3c6c',.5,'#241a38',1,'#0e0a16']);
  g.beginPath();g.moveTo(-16,hy+11);g.lineTo(-17,hy-4);g.quadraticCurveTo(-17,hy-24,0,hy-27);g.quadraticCurveTo(17,hy-24,16,hy-4);g.lineTo(15,hy+11);g.lineTo(6,hy+17);g.lineTo(-6,hy+17);g.closePath();g.fill();
- g.strokeStyle=Lt;g.lineWidth=1.4;g.stroke();
+ if(!fl&&!gh)plate(g);
  g.strokeStyle=rgba('255,255,255',.16);g.lineWidth=1.3;g.beginPath();g.moveTo(0,hy-27);g.lineTo(0,hy-5);g.moveTo(-16,hy-3);g.lineTo(16,hy-3);g.stroke();
  /* 面罩缝：两道发光的眼 */
  if(!gh){g.fillStyle='#07040c';g.beginPath();g.moveTo(-14,hy-3);g.lineTo(15,hy-3);g.lineTo(13,hy+5);g.lineTo(-12,hy+5);g.closePath();g.fill();

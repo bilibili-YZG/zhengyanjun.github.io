@@ -18,6 +18,6 @@ var tile=GFX.drawTile;GFX.drawTile=function(g,set,v,x,y,open){tile.apply(GFX,arg
  var T=32,px=x*T,py=y*T,n=x*23+y*5,i;g.fillStyle=c[2];g.fillRect(px,py,T,T);
  var mx=px+10+h(n)*12,my=py+10+h(n+1)*12;poly(g,c[3],[px+1,py+2,mx,py+1,mx-3,my,px+2,my+4]);poly(g,c[3],[mx+2,my+2,px+T-1,my-4,px+T-2,py+T-2,mx-1,py+T-1]);
  if(L15.curBiome==='lava'&&h(n+2)>.6){g.strokeStyle='#ff8a2a';g.lineWidth=1.5;g.beginPath();g.moveTo(px+4,py+T-5);g.lineTo(mx,my);g.lineTo(px+T-5,py+8+h(n)*8);g.stroke()}
- g.fillStyle='#0e0b16';if(open.left)g.fillRect(px,py,2,T);if(open.right)g.fillRect(px+T-2,py,2,T);if(open.down){poly(g,c[2],[px+6,py+T,px+16,py+T,px+11,py+T+5+h(n+3)*6])}
+ g.fillStyle='rgba(0,0,0,0)';if(open.left)g.fillRect(px,py,2,T);if(open.right)g.fillRect(px+T-2,py,2,T);if(open.down){poly(g,c[2],[px+6,py+T,px+16,py+T,px+11,py+T+5+h(n+3)*6])}
  if(open.up){g.fillStyle=c[4];g.fillRect(px,py,T,7);for(i=0;i<3;i++)poly(g,c[4],[px+i*11,py+6,px+i*11+10,py+6,px+i*11+5,py+9+h(n+i)*5]);g.fillStyle=c[5];g.globalAlpha=.75;g.fillRect(px,py,T,2);g.globalAlpha=1}};
 })();

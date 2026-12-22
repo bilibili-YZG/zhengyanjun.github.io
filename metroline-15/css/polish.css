@@ -1,0 +1,12 @@
+/* v1.2.10 界面质感 */
+.btn:active:not(:disabled),.icon-btn:active,.close:active,.link-btn:active{transform:scale(.94);filter:brightness(1.25);transition-duration:.05s}
+.icon-btn,.close,.link-btn{transition:transform .18s cubic-bezier(.3,1.8,.5,1),filter .18s}
+.overlay:not(.hidden){animation:q-fade .22s ease-out}
+.overlay:not(.hidden)>.panel,.overlay:not(.hidden)>.title-card{animation:q-in .32s cubic-bezier(.2,1.35,.45,1)}
+/* 掉血：红心先闪白停留，再缓慢变暗 */
+.hearts i{display:inline-block}
+.hearts i.q-hurt{animation:q-lost .8s ease-out}
+@keyframes q-fade{from{opacity:0}}
+@keyframes q-in{from{opacity:0;transform:translateY(18px) scale(.95)}}
+@keyframes q-lost{0%,35%{color:#fff;text-shadow:0 0 14px #ff8aa0;transform:scale(1.35)}}
+@media (prefers-reduced-motion:reduce){.overlay,.overlay *,.hearts i{animation:none!important}}

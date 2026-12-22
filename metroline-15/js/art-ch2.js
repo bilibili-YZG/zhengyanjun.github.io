@@ -15,7 +15,7 @@ var bg=GFX.drawBg;GFX.drawBg=function(g,key,W,H,camX,camY,sc,time){if(key!=='for
 var tile=GFX.drawTile;GFX.drawTile=function(g,set,v,x,y,open){tile.apply(GFX,arguments);if(L15.curBiome!=='forest'||v!==1)return;
  var T=32,px=x*T,py=y*T,n=x*19+y*11,i;
  g.fillStyle='#4a3528';g.fillRect(px,py,T,T);for(i=0;i<4;i++)oval(g,h(n+i)>.5?'#684c38':'#392820',px+5+h(n+i+4)*22,py+5+h(n+i+8)*22,3+h(n+i)*3,2.5+h(n+i+2)*2);
- g.fillStyle='#1d1612';if(open.left)g.fillRect(px,py,2,T);if(open.right)g.fillRect(px+T-2,py,2,T);if(open.down)g.fillRect(px,py+T-2,T,2);
+ g.fillStyle='rgba(0,0,0,0)';if(open.left)g.fillRect(px,py,2,T);if(open.right)g.fillRect(px+T-2,py,2,T);if(open.down)g.fillRect(px,py+T-2,T,2);
  if(open.up){g.fillStyle='#3f8a45';g.beginPath();g.moveTo(px,py);g.lineTo(px+T,py);g.lineTo(px+T,py+9);for(i=3;i>=0;i--)g.quadraticCurveTo(px+i*8+4,py+10+h(n+i)*8,px+i*8,py+9);g.fill();g.fillStyle='#86cc5a';g.fillRect(px,py,T,4);
   for(i=0;i<3;i++){g.fillRect(px+4+i*11,py-2-h(n+i)*3,2,4)}if(h(n+20)>.8)oval(g,'#ffd6e6',px+8+h(n)*14,py+3,2.5,2.5)}};
 })();

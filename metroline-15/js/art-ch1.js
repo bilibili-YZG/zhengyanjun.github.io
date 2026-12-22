@@ -15,6 +15,6 @@ var tile=GFX.drawTile;GFX.drawTile=function(g,set,v,x,y,open){tile.apply(GFX,arg
  var T=32,px=x*T,py=y*T,n=x*13+y*7,i;
  g.fillStyle='#34446a';g.fillRect(px,py,T,T);
  for(i=0;i<2;i++){var o=((y*2+i)%2)*11+h(n+i)*4;g.fillStyle=h(n+i+3)>.5?'#475a86':'#40527c';g.fillRect(px+1,py+i*16+1,o+8,14);g.fillRect(px+o+11,py+i*16+1,T-o-12,14);g.fillStyle='rgba(200,225,255,.22)';g.fillRect(px+1,py+i*16+1,o+8,2)}
- g.fillStyle='#14203c';if(open.left)g.fillRect(px,py,2,T);if(open.right)g.fillRect(px+T-2,py,2,T);if(open.down){g.fillRect(px,py+T-2,T,2);if(h(n+9)>.5)poly(g,'#bfe0ff',[px+8,py+T-2,px+14,py+T-2,px+11,py+T+7])}
+ g.fillStyle='rgba(0,0,0,0)';if(open.left)g.fillRect(px,py,2,T);if(open.right)g.fillRect(px+T-2,py,2,T);if(open.down){g.fillRect(px,py+T-2,T,2);if(h(n+9)>.5)poly(g,'#bfe0ff',[px+8,py+T-2,px+14,py+T-2,px+11,py+T+7])}
  if(open.up){g.fillStyle='#b9d2f5';g.beginPath();g.moveTo(px,py);g.lineTo(px+T,py);g.lineTo(px+T,py+10);for(i=3;i>=0;i--)g.quadraticCurveTo(px+i*8+4,py+11+h(n+i)*7,px+i*8,py+10);g.fill();g.fillStyle='#f6faff';g.fillRect(px,py,T,6)}};
 })();
