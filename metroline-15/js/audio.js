@@ -89,7 +89,7 @@ function fadeEl(a,to,ms,done){if(a._ft){clearInterval(a._ft);a._ft=null}var from
  a._ft=setInterval(function(){var k=Math.min(1,(Date.now()-t0)/ms);try{a.volume=Math.max(0,Math.min(1,from+(to-from)*k))}catch(e){}if(k>=1){clearInterval(a._ft);a._ft=null;if(done)done()}},40)}
 function getEl(name){var a=pool[name];if(a)return a;a=new Audio();a.loop=true;a.preload='auto';a._bad=false;
  a.addEventListener('error',function(){a._bad=true;if(curEl===a){curEl=null;if(a._tk)synth(a._tk)}});
- a.src=/^assets\//.test(name)?encodeURI(name):encodeURI('assets/audio/'+name+'.mp3');return pool[name]=a}
+ a.src=/^(assets\/|https?:\/\/)/.test(name)?encodeURI(name):encodeURI('assets/audio/'+name+'.mp3');return pool[name]=a}
 function synth(t){if(!init())return;tr=t;stepN=0;nextT=ctx.currentTime+.08;if(timer)clearInterval(timer);timer=setInterval(sched,50)}
 function stopCur(){if(timer){clearInterval(timer);timer=null}tr=null;
  if(curEl){var a=curEl;curEl=null;if(pending===a)pending=null;fadeEl(a,0,450,function(){try{a.pause()}catch(e){}})}}

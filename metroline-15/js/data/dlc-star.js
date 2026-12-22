@@ -1,15 +1,15 @@
 /* DLC：星轨十五号 · 迟到的回信（科幻篇）
    承接：主线的信标 / 《未竟之梦》的蓝色碎片（没问出口的问题）/《地铁历险》的站名 / 《雪镇跨年》的心愿签与空白签。
    4 章 × 3 关。关卡由「舱段」拼成：改下面 LV 表里的舱段名就能换布局。
-   音乐：THEMES 里的 music 是占位名，把同名 mp3 放进 assets/audio/ 即可；缺文件时用合成曲。 */
+   音乐：四章专属 BGM 托管在 pvp.slpd.club/metroline-music/（本仓库连接器推不了二进制）；缺文件时用合成曲兜底。 */
 (function(){
 var LN=L15.LINE,S=L15.S,H=26,SEG=32;
 
 var THEMES={
- t_sr1:{name:'天梯基站',base:'lab',sky:['#08142e','#2f6f8f'],far:'#173a56',mid:'#10283f',top:'#dff6ff',body:'#5d7f9c',dark:'#35536e',accent:'#6ff0ff',glow:'#bff8ff',music:'Star Elevator',bpm:112},
- t_sr2:{name:'轨道舱段',base:'lab',sky:['#04060f','#23245c'],far:'#15163a',mid:'#1e2150',top:'#eef0ff',body:'#6c70a8',dark:'#41457a',accent:'#b7a6ff',glow:'#ded6ff',music:'Star Orbit',bpm:96},
- t_sr3:{name:'月背中继站',base:'lab',sky:['#020203','#1b222c'],far:'#171c24',mid:'#222a35',top:'#e8e6df',body:'#85827a',dark:'#56544e',accent:'#ffd27a',glow:'#ffe9b0',music:'Star Farside',bpm:90},
- t_sr4:{name:'静默核心',base:'chaos',sky:['#0a0214','#3a1040'],far:'#25082e',mid:'#340f3c',top:'#ffe6fb',body:'#7b3f7f',dark:'#4c2352',accent:'#ff6fd8',glow:'#ffc4ef',music:'Star Core',bpm:128}};
+ t_sr1:{name:'天梯基站',base:'lab',sky:['#08142e','#2f6f8f'],far:'#173a56',mid:'#10283f',top:'#dff6ff',body:'#5d7f9c',dark:'#35536e',accent:'#6ff0ff',glow:'#bff8ff',music:'https://pvp.slpd.club/metroline-music/star-elevator.mp3',bpm:112},
+ t_sr2:{name:'轨道舱段',base:'lab',sky:['#04060f','#23245c'],far:'#15163a',mid:'#1e2150',top:'#eef0ff',body:'#6c70a8',dark:'#41457a',accent:'#b7a6ff',glow:'#ded6ff',music:'https://pvp.slpd.club/metroline-music/star-orbit.mp3',bpm:96},
+ t_sr3:{name:'月背中继站',base:'lab',sky:['#020203','#1b222c'],far:'#171c24',mid:'#222a35',top:'#e8e6df',body:'#85827a',dark:'#56544e',accent:'#ffd27a',glow:'#ffe9b0',music:'https://pvp.slpd.club/metroline-music/star-farside.mp3',bpm:90},
+ t_sr4:{name:'静默核心',base:'chaos',sky:['#0a0214','#3a1040'],far:'#25082e',mid:'#340f3c',top:'#ffe6fb',body:'#7b3f7f',dark:'#4c2352',accent:'#ff6fd8',glow:'#ffc4ef',music:'https://pvp.slpd.club/metroline-music/star-core.mp3',bossMusic:'https://pvp.slpd.club/metroline-music/star-core.mp3',bpm:128}};
 L15.registerThemes(THEMES);
 
 function say(){return {say:S.apply(null,arguments)}}

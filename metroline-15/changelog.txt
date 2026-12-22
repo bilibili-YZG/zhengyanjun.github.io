@@ -1,6 +1,15 @@
 # 更新日志
 
 
+## v1.2.21
+
+### 星轨十五号四章专属 BGM
+- 天梯基站：《Through The Universe》vitalezzz（CC0）
+- 轨道舱段：《尘落如雨》HOYO-MiX（原神 OST，非营利同人使用）
+- 月背中继站：《Lunar Echo》Trevor Lentz（CC-BY 3.0，via OpenGameArt.org）
+- 静默核心 Boss：《Orbital Colossus》Matthew Pablo (matthewpablo.com)（CC-BY 3.0，via OpenGameArt.org）
+- 四首均为太空幽静科技氛围，Boss 战切换科技战斗曲，循环播放
+
 ## v1.2.20
 
 ### 骑士与小动物
