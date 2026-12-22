@@ -22,7 +22,7 @@ C.chapters.forEach(function(ch,ci){ch.levels.forEach(function(lv,li){total++;var
   if(isDLC&&!isMetro&&!isNy&&C!==window.CAMPAIGN_STAR&&ch.levels.length!==4)out.push('E DLC 每个部分应有 4 关');
   if(isNy&&ci===0&&ch.levels.length!==6)out.push('E 雪镇欢庆应有 6 关');
   if(isNy&&ci===1&&ch.levels.length!==1)out.push('E 零点倒数应有 1 关（钟楼 Boss）');
- var hasBoss=of('boss').length>0,wantBoss=C===window.CAMPAIGN_STAR?((ci===1||ci===3)&&li===ch.levels.length-1):isMetro?(ci===2&&li===2):isDLC?(ci===C.chapters.length-1&&li===ch.levels.length-1):(li===ch.levels.length-1);
+ var hasBoss=of('boss').length>0,wantBoss=C===window.CAMPAIGN_STAR?(ci===3&&li===ch.levels.length-1):isMetro?(ci===2&&li===2):isDLC?(ci===C.chapters.length-1&&li===ch.levels.length-1):(li===ch.levels.length-1);
  if(wantBoss!==hasBoss)out.push('E '+(wantBoss?'这一间应有 Boss':(isDLC?'DLC 只有最后一间才放 Boss':'只有每章最后一间才放 Boss')));
  of('gate').forEach(function(g){if(!lv.links.some(function(k){return k.to===g.id}))out.push('E 闸门没有连开关 @'+g.x+','+g.y)});
  if(sp.length!==1)out.push('E 出生点数量='+sp.length);if(ex.length!==1)out.push('E 出口数量='+ex.length);
@@ -40,14 +40,20 @@ C.chapters.forEach(function(ch,ci){ch.levels.forEach(function(lv,li){total++;var
  for(var x=0;x<W;x++)for(var r=1;r<=H;r++){var v=cell(x,r);if((solid(v)||v===2)&&free(x,r-1)&&free(x,r-2)&&cell(x,r-1)!==2)N(x,r,'s')}
  O.forEach(function(o){var d=L.INFO[o.kind],i,j;
   if(o.kind==='moving'||o.kind==='lift'||o.kind==='saw'&&false){var dx=o.props.dx||0,dy=o.props.dy||0,n=Math.max(1,Math.ceil(Math.hypot(dx,dy)));for(i=0;i<=n;i++){var px=Math.round(o.x+dx*i/n),py=Math.round(o.y+dy*i/n);for(j=0;j<o.w;j++)N(px+j,py,'p')}}
-  if(o.kind==='crumble'||o.kind==='conveyor'){for(j=0;j<o.w;j++)N(o.x+j,o.y,'p')}
+  if(o.kind==='pulley'){for(i=0;i<=o.props.travel;i++)for(j=0;j<o.w;j++){N(o.x+j,o.y+i,'p');N(o.x+o.props.bx+j,o.y+o.props.by-i,'p')}}
+  if(o.kind==='crumble'||o.kind==='conveyor'||o.kind==='echoplat'||o.kind==='wavebridge'){for(j=0;j<o.w;j++)N(o.x+j,o.y,'p')}
   if(o.kind==='vine'||o.kind==='spore'){for(i=o.y;i<o.y+o.h;i++)for(j=0;j<o.w;j++)N(o.x+j,i+1,'v')}
  });
  /* 礼花筒（popper）把人向上弹：第一下就能弹起约 7 格，还可以接二段跳，可达性模型给到 10 格。 */
  var boost=[];O.forEach(function(o){if(o.kind==='spring'||o.kind==='vent'||o.kind==='popper')boost.push(o)});
- var LG=O.filter(function(o){return o.kind==='lowg'});
+ var MOON=O.some(function(o){return o.kind==='liftcab'&&o.props.mode==='moon'&&o.w>=W-1});
+ var VC=O.filter(function(o){return o.kind==='vacuum'});
+ function vac(n){return VC.some(function(z){return n.x>=z.x&&n.x<z.x+z.w})}
+ var LG=O.filter(function(o){return o.kind==='lowg'||o.kind==='liftcab'});
  function low(n){return LG.some(function(z){return n.x>=z.x&&n.x<z.x+z.w&&n.r>z.y&&n.r<=z.y+z.h})}
  function reach(a,b){var dx=Math.abs(b.x-a.x),rise=a.r-b.r;
+  if(vac(a)&&rise<=4&&dx<=24)return true; /* 真空区靠反冲飘过断裂带 */
+  if(MOON&&rise<=9&&dx<=13)return true; /* 月球重力 */
   if(low(a)&&rise<=9&&dx<=9)return true; /* 低重力场：重力 ×0.45 */
   if(a.t==='v'||b.t==='v'){if(dx<=((a.t==='v')?5:3)&&rise<=((a.t==='v')?6:5))return true}
    var bo=null;for(var bi=0;bi<boost.length;bi++){var o=boost[bi];if(a.x>=o.x-1&&a.x<=o.x+o.w&&a.r>=o.y&&a.r<=o.y+3){bo=o;break}}
@@ -55,7 +61,7 @@ C.chapters.forEach(function(ch,ci){ch.levels.forEach(function(lv,li){total++;var
   if(rise<=0)return dx<=7+Math.min(-rise,4);if(rise<=2)return dx<=7;if(rise<=3)return dx<=6;if(rise<=4)return dx<=4;if(rise<=5)return dx<=3;return false}
  var s0=sp[0],start=null;if(s0){for(var rr=s0.y+s0.h;rr<=H;rr++){var cand=nodes[s0.x+','+rr];if(cand){start=cand;break}}}
  var seen={},q=[];if(start){seen[start.k]=1;q.push(start)}else out.push('E 出生点下方没有可站立的位置');
- var qi=0;while(qi<q.length){var a=q[qi++];for(var m=0;m<list.length;m++){var b=list[m];if(seen[b.k])continue;if(Math.abs(b.x-a.x)>12)continue;if(reach(a,b)){seen[b.k]=1;q.push(b)}}}
+ var qi=0;while(qi<q.length){var a=q[qi++];for(var m=0;m<list.length;m++){var b=list[m];if(seen[b.k])continue;if(Math.abs(b.x-a.x)>(vac(a)?26:MOON?14:12))continue;if(reach(a,b)){seen[b.k]=1;q.push(b)}}}
  function near(px,py,rw,rh,mx,mUp,mDown){return q.some(function(a){return a.x>=px-mx&&a.x<=px+rw-1+mx&&Math.abs(a.r-(py+rh))<=Math.max(mUp,mDown)})}
  /* ---- 滑翔（纸飞机）可达性 ----
     游戏里：拾到纸飞机后 8 秒内，空中按住跳跃可以滑翔（下落速度压到 34px/帧），

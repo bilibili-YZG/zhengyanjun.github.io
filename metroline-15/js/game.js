@@ -39,7 +39,7 @@ if(TEST){var tl=LS.get(L15.STORAGE.test);if(tl&&tl.themes)L15.registerThemes(tl.
 else{var ovc=LS.get(L15.STORAGE.campaign);if(validCampaign(ovc)){campaign=ovc;customCampaign=true;L15.registerThemes(ovc.themes)}}
 var baseCampaign=campaign;
 var SCENES={sr_signal:1,sr_elevator:1,sr_orbit:1,sr_moon:1,sr_core:1,dawn:1,school:1,station:1,snow:1,forest:1,underground:1,lava:1,train:1,icecave:1,lab:1,chaos:1,ny_curtain:1,ny_town:1,ny_intermission:1,ny_clock:1,ny_midnight:1,ny_fireworks:1};
-function parsePage(s,def){var i=s.indexOf('|');if(i>0&&SCENES[s.slice(0,i)])return{scene:s.slice(0,i),text:s.slice(i+1)};return{scene:def,text:s}}
+function parsePage(s,def){var i=s.indexOf('|');if(i>0&&(SCENES[s.slice(0,i)]||L15.BIOMES[s.slice(0,i)]))return{scene:s.slice(0,i),text:s.slice(i+1)};return{scene:def,text:s}}
 function parseDialog(str,kind){return String(str||'').split('|').map(function(l){var m=l.match(/^([^：:]{1,10})[：:](.*)$/);return m?{who:m[1],text:m[2],kind:m[1]==='我'?'hero':kind}:{who:'',text:l,kind:kind}}).filter(function(l){return l.text})}
 /* ---------- 状态 ---------- */
 var W=innerWidth,H=innerHeight,dpr=1,sc=1,vw=800,vh=576,state='menu',time=0,hitstop=0,shake=0,flashA=0;
@@ -234,7 +234,7 @@ $('storySkip').onclick=function(e){e.stopPropagation();var i=story.i;if(isProgra
 var prevState='menu';
 function updateStory(dt){story.t+=dt;var p=story.pages[story.i];if(!p)return;var before=Math.floor(story.chars);story.chars=Math.min(p.text.length,story.chars+dt*34);if(Math.floor(story.chars)>before&&Math.floor(story.chars)%3===0)AudioFX.sfx('talk',240+(story.i%3)*30);
  $('storyP').textContent=p.text.slice(0,Math.floor(story.chars));$('storyHint').style.opacity=story.chars>=p.text.length?1:.25;$('storyNo').textContent=(story.i+1)+' / '+story.pages.length;updateProgram(dt,p)}
-function drawStory(){var c=$('storyCanvas'),x=c.getContext('2d'),p=story.pages[story.i];if(!p)return;GFX.scene(x,p.scene,c.width,c.height,story.t)}
+function drawStory(){var c=$('storyCanvas'),x=c.getContext('2d'),p=story.pages[story.i];if(!p)return;var k=p.scene;if(!/^(sr_|ny_)|^(school|train|snow|forest|underground|lava|station|icecave|lab|chaos)$/.test(k)&&L15.BIOMES[k]){L15.curBiome=k;GFX.drawBg(x,k,c.width,c.height,story.t*24,0,c.height/576,story.t)}else GFX.scene(x,k,c.width,c.height,story.t)}
 /* ---------- 房间构建 ---------- */
 var PW=22,PH=40,DASH_MAX=2,DASH_REGEN=1.6; /* 冲刺体力：上限 2 格，每格约 1.6 秒回满 */
 function ov(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
@@ -413,7 +413,7 @@ function damageEnemy(e,n,dir){if(e.dead||e.invt>0||e.phased)return false;e.hp-=n
    prefs.cheat.bossWeak 保留为布尔开关（存档兼容），
    实际倍率读 prefs.cheat.bossWeakMul，缺省 5。 */
 function bossWeakMul(){var m=+prefs.cheat.bossWeakMul;if(!m||m<2||m>5)m=5;return m}
-function hitBoss(n,viaDash){if(CH('bossWeak'))n*=bossWeakMul();var b=R.boss;if(!b||b.dead||b.flash>0||b.deadT>0)return false;if(b.type==='paradox'&&window.DLCX)return DLCX.hitBoss(b,n,viaDash);if(b.type==='knight'&&window.CH5X)return CH5X.hitBoss(b,n,viaDash);if(b.type==='midnight'&&window.NYX&&NYX.hitBoss)return NYX.hitBoss(b,n,viaDash);if(viaDash&&b.state==='wind'){n+=1;b.state='stun';b.timer=1.7;toast('打断成功！')}
+function hitBoss(n,viaDash){if(CH('bossWeak'))n*=bossWeakMul();var b=R.boss;if(!b||b.dead||b.flash>0||b.deadT>0)return false;if(window.SKYX&&SKYX.block(b,n))return false;if(b.type==='paradox'&&window.DLCX)return DLCX.hitBoss(b,n,viaDash);if(b.type==='knight'&&window.CH5X)return CH5X.hitBoss(b,n,viaDash);if(b.type==='midnight'&&window.NYX&&NYX.hitBoss)return NYX.hitBoss(b,n,viaDash);if(viaDash&&b.state==='wind'){n+=1;b.state='stun';b.timer=1.7;toast('打断成功！')}
  b.hp-=n;b.flash=.32;hitstop=.07;shake=Math.max(shake,6);AudioFX.sfx('hit');emit(b.x+b.w/2,b.y+b.h/2,'#ffd08a',22,260);var r=b.hp/b.max;b.phase=r<.34?2:r<.67?1:0;
  if(b.hp<=0){b.hp=0;b.deadT=.01;b.state='dying';R.proj=[];R.warns=[];R.fire=[];AudioFX.sfx('roar')}return true}
 /* ---------- 玩家 ---------- */
@@ -581,7 +581,7 @@ function updateEnemies(dt){var p=P,pcx=p.x+p.w/2,pcy=p.y+p.h/2;
  });
  R.enemies=R.enemies.filter(function(e){return !e.dead||!e.temp})}
 /* ---------- Boss ---------- */
-var BOSS_ATK={silence:['volley','pulse','charge','rain','pulse','slam'],train:['charge','volley','rain','charge'],ice:['charge','volley','rain'],root:['rain','volley','slam'],spore:['volley','rain','summon'],lava:['charge','volley','rain','slam']};
+var BOSS_ATK={silence:['volley','sweep','pulse','collapse','charge','wall','rain','well','shadow','slam','mute'],train:['charge','volley','rain','charge'],ice:['charge','volley','rain'],root:['rain','volley','slam'],spore:['volley','rain','summon'],lava:['charge','volley','rain','slam']};
 var BOSS_COL={silence:'#ff6fd8',knight:'#ff3a4a',midnight:'#ffd23f',train:'#ffd27a',ice:'#bff3ff',root:'#f7f1e0',spore:'#b8ff9b',lava:'#ff9a4a'};
 function updateBoss(dt){var b=R.boss;if(!b||b.dead)return;b.flash=Math.max(0,b.flash-dt);if(b.type==='paradox'&&window.DLCX){DLCX.updateBoss(b,dt);return}
  if(b.state==='dying'){b.deadT+=dt;shake=Math.max(shake,4);if(Math.random()<.5)emit(b.x+Math.random()*b.w,b.y+Math.random()*b.h,Math.random()<.5?'#fff':BOSS_COL[b.type],3,220,.8);
@@ -607,7 +607,7 @@ function updateBoss(dt){var b=R.boss;if(!b||b.dead)return;b.flash=Math.max(0,b.f
     shoot(b.x,floorY-14,-320-ph*60,0,{wave:true,r:12,col:col,life:2.2,deflect:false,pierce:true});shoot(b.x+b.w,floorY-14,320+ph*60,0,{wave:true,r:12,col:col,life:2.2,deflect:false,pierce:true});endBossAtk(b)}}
   else if(b.timer<=0)endBossAtk(b);break}
 }
-function startBossAtk(b){var ph=b.phase,col=BOSS_COL[b.type],bcx=b.x+b.w/2,bcy=b.y+b.h*.45,pcx=P.x+P.w/2,pcy=P.y+P.h/2,i;b.state='atk';
+function startBossAtk(b){if(window.SKYX&&SKYX.atk&&SKYX.atk(b))return;var ph=b.phase,col=BOSS_COL[b.type],bcx=b.x+b.w/2,bcy=b.y+b.h*.45,pcx=P.x+P.w/2,pcy=P.y+P.h/2,i;b.state='atk';
  if(b.atk==='pulse'){var N=16+ph*2,gap=Math.atan2(pcy-bcy,pcx-bcx)+(Math.random()<.5?.6:-.6);for(i=0;i<N;i++){var an=i/N*6.283,df=Math.abs(Math.atan2(Math.sin(an-gap),Math.cos(an-gap)));if(df<.42)continue;shoot(bcx,bcy,Math.cos(an)*(150+ph*20),Math.sin(an)*(150+ph*20),{col:col,r:8,life:4})}AudioFX.sfx('switch');b.timer=.6;return}
  if(b.atk==='charge'){b.vx=b.face*(420+ph*90);b.timer=2.2;AudioFX.sfx('dash')}
  else if(b.atk==='volley'){var n=3+ph*2,base=Math.atan2(pcy-bcy,pcx-bcx);AudioFX.sfx('shoot');

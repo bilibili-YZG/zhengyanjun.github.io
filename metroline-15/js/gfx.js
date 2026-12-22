@@ -275,5 +275,5 @@ function npc(g,kind,x,y,w,h,time,face){
  else person('#8b9da8','#445');
  g.restore()}
 
-window.GFX={fx:fx,T:T,mk:mk,prng:prng,ell:ell,poly:poly,glow:glow,B:B,tiles:tiles,drawTile:drawTile,drawBg:drawBg,hero:hero,scooter:scooter,npc:npc,limb:limb,cache:cache,faceImg:faceImg,faceImgs:faceImgs,OUTFITS:OUTFITS,FACES:FACES,setFashion:setFashion,get fashion(){return {outfit:curFit.outfit,face:curFit.face}},flushTheme:function(key){delete cache['t'+key];delete cache['b'+key]}};
+window.GFX={fx:fx,T:T,mk:mk,prng:prng,ell:ell,poly:poly,glow:glow,B:B,tiles:tiles,drawTile:drawTile,drawBg:drawBg,hero:hero,scooter:scooter,npc:npc,limb:limb,cache:cache,get faceImg(){return faceImg},faceImgs:faceImgs,OUTFITS:OUTFITS,FACES:FACES,setFashion:setFashion,get fashion(){return {outfit:curFit.outfit,face:curFit.face}},flushTheme:function(key){delete cache['t'+key];delete cache['b'+key]}};
 })();

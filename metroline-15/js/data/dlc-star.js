@@ -1,9 +1,9 @@
 /* DLC：星轨十五号 · 迟到的回信（科幻篇）
    承接：主线的信标 / 《未竟之梦》的蓝色碎片（没问出口的问题）/《地铁历险》的站名 / 《雪镇跨年》的心愿签与空白签。
-   4 章 × 3 关。关卡由「舱段」拼成：改下面 LV 表里的舱段名就能换布局。
-   音乐：四章专属 BGM 托管在 pvp.slpd.club/metroline-music/（本仓库连接器推不了二进制）；缺文件时用合成曲兜底。 */
+   4 章 × 3 关。
+   音乐：四章专属 BGM 托管在 pvp.slpd.club/metroline-music/；缺文件时用合成曲兜底。 */
 (function(){
-var LN=L15.LINE,S=L15.S,H=26,SEG=32;
+var LN=L15.LINE,S=L15.S,H=26;
 
 var THEMES={
  t_sr1:{name:'天梯基站',base:'lab',sky:['#08142e','#2f6f8f'],far:'#173a56',mid:'#10283f',top:'#dff6ff',body:'#5d7f9c',dark:'#35536e',accent:'#6ff0ff',glow:'#bff8ff',music:'https://pvp.slpd.club/metroline-music/star-elevator.mp3',bpm:112},
@@ -13,76 +13,148 @@ var THEMES={
 L15.registerThemes(THEMES);
 
 function say(){return {say:S.apply(null,arguments)}}
-/* ---------- 舱段积木：x 为舱段起点，宽 32 格 ---------- */
-var SEGS={
- belt:function(b,x,G){b.o('conveyor',x+4,G-1,{dir:1,speed:90},{w:8});b.o('conveyor',x+18,G-1,{dir:-1,speed:80},{w:8});b.plats([[x+8,G-5,5],[x+20,G-5,5]]);b.o('blueshard',x+10,G-7);b.o('blueshard',x+22,G-7);b.on('drone',x+15,G,{range:4})},
- shaft:function(b,x,G){b.fill(x+8,G,14,2,0);b.o('spikes',x+8,G+1,{},{w:14});b.o('moving',x+9,G-1,{dx:8,dy:0,speed:75},{w:4});b.plats([[x+6,G-4,3],[x+14,G-6,4],[x+23,G-4,4]]);b.o('blueshard',x+15,G-8);b.o('blueshard',x+24,G-6)},
- laser:function(b,x,G){b.o('laser',x+9,G-5,{period:3},{h:5});b.o('laser',x+21,G-5,{period:3},{h:5});b.plats([[x+12,G-4,7]]);b.o('blueshard',x+14,G-6);b.o('blueshard',x+17,G-6);b.on('turret',x+28,G,{dir:-1,rate:2.4,hp:2})},
- lowg:function(b,x,G){b.o('lowg',x+3,G-16,{},{w:26,h:16});b.plats([[x+6,G-7,4],[x+14,G-11,4],[x+22,G-8,4]]);b.o('blueshard',x+15,G-13);b.o('blueshard',x+23,G-10);b.on('probe',x+18,G-3,{})},
- gap:function(b,x,G){b.fill(x+7,G,5,2,0);b.o('spikes',x+7,G+1,{},{w:5});b.fill(x+19,G,6,2,0);b.o('spikes',x+19,G+1,{},{w:6});b.o('crumble',x+20,G-1,{},{w:3});b.plats([[x+12,G-4,5]]);b.o('blueshard',x+13,G-6);b.o('blueshard',x+15,G-6)},
- volt:function(b,x,G){b.o('voltarc',x+10,G-4,{period:2.8});b.o('voltarc',x+20,G-4,{period:3.4});b.plats([[x+12,G-5,6]]);b.o('blueshard',x+13,G-7);b.o('blueshard',x+16,G-7);b.on('sentinel',x+26,G,{range:4,hp:3,speed:30})},
- gate:function(b,x,G){b.plats([[x+6,G-4,5]]);var sw=b.o('switch',x+8,G-5);b.fill(x+22,0,1,G-4,L15.CELL.brick);var gt=b.o('gate',x+22,G-4);b.link(sw,gt);b.o('blueshard',x+9,G-7);b.o('blueshard',x+27,G-3);b.on('drone',x+15,G,{range:4})},
- frost:function(b,x,G){b.fill(x+4,G,24,2,L15.CELL.ice);b.o('cryotrap',x+12,G-1,{period:4});b.o('cryotrap',x+21,G-1,{period:4});b.plats([[x+9,G-5,4],[x+18,G-5,4]]);b.o('blueshard',x+10,G-7);b.o('blueshard',x+19,G-7);b.on('wraith',x+27,G-2,{})},
- gravity:function(b,x,G){b.o('gravwell',x+13,G-9,{strength:1.1});b.o('lowg',x+6,G-12,{},{w:20,h:12});b.plats([[x+5,G-5,4],[x+22,G-7,4]]);b.o('blueshard',x+7,G-7);b.o('blueshard',x+23,G-9);b.on('anomaly',x+25,G-2,{})},
- plasma:function(b,x,G){b.o('plasma',x+10,G-3,{period:2.5});b.o('plasma',x+22,G-3,{period:3});b.plats([[x+5,G-4,4],[x+14,G-7,5],[x+24,G-5,4]]);b.o('blueshard',x+15,G-9);b.o('blueshard',x+25,G-7);b.o('dashgem',x+17,G-3)}
-};
-/* 每个舱段的远景布置 */
-function dress(b,x,G){b.o('lamp',x+11,5);b.o('lamp',x+27,5);b.o('pipe',x+9,3,{},{w:8});b.o('beam',x+30,G-6)}
+/* ===== 第 1 章 天梯基站：超重与失重（机制见 js/dlc-sky.js） ===== */
+function quiz(t){return {say:t,label:'问答终端'}}
+function npc(b,kind,x,a){b.on(kind,x,b.G,{},say.apply(null,a))}
+function lockGate(b,x,q){var G=b.G,t=b.on('hologram',x-7,G,{},quiz(q));b.fill(x,0,1,G-4,L15.CELL.brick);var gt=b.o('gate',x,G-4);b.link(t,gt)}
+function shards(b,a){a.forEach(function(p){b.o('blueshard',p[0],p[1])})}
+function lv(no,name,W,objective,intro,fn){L15.addLevel('sr1',no,L15.R(name,'t_sr1',W,H,objective,intro,function(b){b.floors([[0,W]]);b.base();fn(b,b.G)}))}
 
-function room(ch,no,name,theme,objective,intro,segs,talk,boss){
- var W=16+segs.length*SEG+(boss?64:16);
- L15.addLevel(ch,no,L15.R(name,theme,W,H,objective,intro,function(b){
-  var G=b.G;b.floors([[0,W]]);b.base();
-  if(ch==='sr3')b.o('scooter',4,G-2);
-  talk.forEach(function(t,i){var x=i?16+Math.floor(segs.length*i/talk.length)*SEG+1:6;b.on(t[0],x,G,{},say.apply(null,t.slice(1)))});
-  segs.forEach(function(s,i){var x=16+i*SEG;dress(b,x,G);SEGS[s](b,x,G);b.o('checkpoint',x+1,G-2);if(i%2)b.o('heart',x+29,G-2)});
-  if(boss){var a=16+segs.length*SEG;b.o('checkpoint',a+2,G-2);b.o('heart',a+5,G-2);b.plats([[a+10,G-5,6],[a+44,G-5,6],[a+27,G-9,8]]);b.on('boss',a+38,G,{boss:'silence',hp:boss.hp,left:a},{w:6,h:6,label:boss.name})}
- }));
-}
+lv(1,'01 · 2057 年的站台',128,'乘电梯舱越过高墙，找到发出求救信号的人',"站牌上写着「"+LN+" · 天梯线」。电梯舱在轰鸣，加速、匀速、减速，一遍又一遍。",function(b,G){
+ npc(b,'ai',7,['回声：欢迎。我叫“回声”，天梯的向导。','回声：前面是电梯舱。它加速向上时，您会觉得自己变重；快到顶减速时，又会变轻。','回声：看左下角的重力表。要跳高墙，请等“失重”。']);
+ b.o('checkpoint',15,G-2);b.o('liftcab',20,G-18,{},{w:22,h:18});b.fill(34,G-9,2,9,L15.CELL.brick);shards(b,[[27,G-11],[34,G-12]]);
+ b.o('checkpoint',44,G-2);npc(b,'robot',47,['维修机器人：注意，惯性铁球。它一旦滚起来就不会自己停下。','维修机器人：挥鞭给它一个冲量，让它撞柱子。撞得够快，它就散了。']);
+ b.fill(53,G-2,1,2,L15.CELL.brick);b.fill(72,G-2,1,2,L15.CELL.brick);b.on('ironball',63,G,{hp:2});shards(b,[[60,G-4],[66,G-4]]);b.o('heart',69,G-2);
+ b.o('checkpoint',75,G-2);b.o('cutter',81,G-8,{dy:6,period:3});b.o('cutter',90,G-8,{dy:6,period:3.8});b.plats([[84,G-4,4]]);shards(b,[[85,G-6],[86,G-6],[95,G-3]]);
+ b.o('checkpoint',97,G-2);npc(b,'hologram',100,['投影：老师！是我，当年的物理课代表。','投影：上个月起，轨道上发往地球的问题，一条都到不了。']);
+ lockGate(b,116,'Q#电梯正在加速上升，舱里的人会感觉？#超重#失重#和静止时一样#1#加速度向上，支持力大于重力，这就是超重。#想想加速那一段，腿上是不是更吃力');
+ b.o('lamp',11,5);b.o('lamp',60,5);b.o('lamp',104,5);
+});
+lv(2,'02 · 货运层',144,'利用滑轮配重，追上装着心愿签的胶囊',"货箱一排排往天上送。其中一只写着：时间胶囊 · 四班。",function(b,G){
+ npc(b,'worker',7,['巡线员：胶囊刚被吊上去了！这边只剩滑轮。','巡线员：绳子两头连着两块台子。您站上一块，它往下，另一块就往上。']);
+ b.o('checkpoint',27,G-2);b.o('pulley',34,G-4,{bx:7,by:1,travel:3});b.fill(48,G-10,2,10,L15.CELL.brick);shards(b,[[35,G-6],[42,G-9],[48,G-13]]);
+ b.o('conveyor',15,G-1,{dir:1,speed:90},{w:9});
+ b.o('checkpoint',54,G-2);b.fill(58,G-2,1,2,L15.CELL.brick);b.fill(78,G-2,1,2,L15.CELL.brick);b.on('ironball',64,G,{hp:2});b.on('ironball',72,G,{hp:2});b.plats([[66,G-5,5]]);shards(b,[[67,G-7],[69,G-7]]);
+ b.o('checkpoint',81,G-2);b.o('heart',83,G-2);b.o('liftcab',86,G-18,{phase:3},{w:18,h:18});b.plats([[88,G-4,4],[96,G-10,5]]);b.o('cutter',89,G-10,{dx:12,dy:0,period:4});shards(b,[[97,G-12],[99,G-12]]);
+ b.o('checkpoint',105,G-2);b.fill(109,G,14,2,0);b.o('spikes',109,G+1,{},{w:14});b.o('pulley',110,G-2,{bx:7,by:0,travel:2});shards(b,[[112,G-5],[119,G-6]]);
+ b.o('checkpoint',124,G-2);npc(b,'ai',126,['回声：胶囊停在登舱口。老师，有个问题——滑轮两边一样重，会怎样？','我：保持原来的状态。静止的就静止，匀速的就匀速。']);
+ lockGate(b,136,'Q#跨过定滑轮的绳子两端挂着重物，左边更重。松手后？#左边下降，右边上升#两边一起下降#保持静止#1#两端受力不平衡，重的一端加速下降，绳子把另一端拉上来。#回想刚才踩过的台子');
+});
+lv(3,'03 · 爬升舱',160,'缆索断了！在坠落的舱里逃到应急舱门',"一声脆响。脚下忽然一空——整个舱段，开始自由下落。",function(b,G){
+ npc(b,'stationmaster',6,['站务员：缆索被切了！舱体马上自由下落。','站务员：到时候什么都会飘起来。重力还在，只是地板和您一起往下掉。']);
+ lockGate(b,20,'Q#舱体自由下落时，里面的人“飘”起来，是因为？#完全失重：地板不再支撑他#地球对他没有引力了#他的质量变成了零#1#重力和质量都没变，只是支持力变成零。#地球还在原来的地方');
+ b.o('checkpoint',23,G-2);b.o('liftcab',24,0,{mode:'free'},{w:136,h:26});b.o('wreck',24,0,{speed:78});
+ function pit(x,w){b.fill(x,G,w,2,0);b.o('spikes',x,G+1,{},{w:w})}
+ pit(32,8);shards(b,[[35,G-6],[37,G-6]]);
+ b.fill(46,G-7,2,7,L15.CELL.brick);b.fill(56,0,2,G-6,L15.CELL.brick);b.o('cutter',51,G-9,{dy:7,period:3.2});shards(b,[[46,G-10],[57,G-3]]);
+ b.o('checkpoint',61,G-2);pit(66,9);b.o('crumble',69,G-4,{},{w:3});shards(b,[[70,G-7]]);b.o('cutter',78,G-8,{dy:6,period:2.8});
+ b.fill(84,G-9,2,9,L15.CELL.brick);b.o('heart',89,G-2);
+ b.o('checkpoint',92,G-2);b.fill(98,0,2,G-7,L15.CELL.brick);b.o('cutter',103,G-6,{dx:8,dy:0,period:3});pit(105,9);b.plats([[108,G-7,4]]);shards(b,[[109,G-9],[110,G-9]]);
+ b.o('checkpoint',117,G-2);b.fill(122,G-8,2,8,L15.CELL.brick);b.fill(132,0,2,G-6,L15.CELL.brick);pit(136,8);shards(b,[[123,G-11],[140,G-5]]);
+ npc(b,'ai',150,['回声：应急舱门到了。去轨道的备用舱在里面。','回声：老师……切断缆索的指令，来自静默协议。它不想让您上去。']);
+});
+/* ===== 第 2–4 章（机制见 js/dlc-sky2.js） ===== */
+function level(ch,no,name,theme,W,objective,intro,fn){L15.addLevel(ch,no,L15.R(name,theme,W,H,objective,intro,function(b){var G=b.G;b.floors([[0,W]]);b.base();
+ function cp(x,heart){b.o('checkpoint',x,G-2);if(heart)b.o('heart',x+2,G-2)}
+ function pit(x,w){b.fill(x,G,w,2,0);b.o('spikes',x,G+1,{},{w:w})}
+ function wall(x,h){b.fill(x,G-h,2,h,L15.CELL.brick)}
+ function sw(kind,x,y,target){var a=b.o(kind,x,y);var t=b.o('gate',target,G-4);b.fill(target,0,1,G-4,L15.CELL.brick);b.link(a,t);return a}
+ fn(b,G,{cp:cp,pit:pit,wall:wall,sw:sw,npc:function(k,x,a){npc(b,k,x,a)},quiz:function(x,q){lockGate(b,x,q)}})}))}
+function arena(b,G,a,hp,label){b.o('checkpoint',a+2,G-2);b.o('heart',a+5,G-2);b.plats([[a+10,G-5,6],[a+44,G-5,6],[a+27,G-9,8]]);b.on('boss',a+38,G,{boss:'silence',hp:hp,left:a},{w:6,h:6,label:label})}
 
-/* ===== 第 1 章 天梯基站 ===== */
-room('sr1',1,'01 · 2057 年的站台','t_sr1','穿过基站大厅，找到发出求救信号的人',"站牌上写着「"+LN+" · 天梯线」。这一站，通往天上。",['belt','gap','gate','belt'],[
- ['robot','维修机器人：低重力舱段与天梯设施运行中。','维修机器人：欢迎乘坐天梯线。当前时间：2057 年 1 月 1 日 00:00。','维修机器人：您的车票是……三十年前的？系统判定：有效。'],
- ['hologram','投影：老师！是我，当年的物理课代表。','投影：别惊讶。您批过我的作业，现在我修这座天梯。','投影：轨道上的灯一盏盏灭了，所有发往地球的消息都被拦下了。']]);
-room('sr1',2,'02 · 货运层','t_sr1','搭着传送带和升降台往上走',"货箱一排排往天上送。其中一只写着：时间胶囊 · 四班。",['shaft','belt','laser','shaft','gap'],[
- ['worker','巡线员：那只胶囊装着你们班当年的心愿签，一直放在轨道档案馆。','巡线员：上个月起，档案馆开始“静默”——只要是没有答案的话，全被删掉。'],
- ['ai','AI助手：我叫“回声”，档案馆的向导。','AI助手：删除指令来自静默协议。它认为：回答不了的问题，只会让人难过。']]);
-room('sr1',3,'03 · 登舱口','t_sr1','通过安检，登上去轨道的舱',"舱门上方亮着一行字：请确认您携带的问题为零。",['laser','gate','volt','laser','gate'],[
- ['stationmaster','站务员：随身携带问题，禁止登舱。','我：那我大概是全车最违规的乘客。'],
- ['hologram','投影：您口袋里那枚蓝色碎片，还记得吗？','投影：它是一个没问出口的问题。静默协议扫不掉它——那就是我们的钥匙。']]);
-/* ===== 第 2 章 轨道舱段 ===== */
-room('sr2',1,'01 · 失重走廊','t_sr2','在低重力舱段里跃过高台',"脚一蹬地，整个人飘了起来。惯性，这次格外诚实。",['lowg','belt','lowg','gap','lowg'],[
- ['scientist','科学家：蓝圈里是低重力场。跳得更高，落得更慢。','我：质量没变，重量变了。这题我讲过。'],
- ['ai','AI助手：老师，什么是重量？我的词条里，这一页被删掉了。','我：是星球拉住你的力。','AI助手：已记录。……谢谢。从来没人回答过我。']]);
-room('sr2',2,'02 · 冷却环','t_sr2','穿过结霜的冷却环',"舱壁结着霜。霜上有人用手指写过公式，又被擦掉了一半。",['frost','lowg','frost','shaft','frost'],[
- ['student','值守员：冷却环坏了，地板全是冰。','值守员：我小时候也问过“宇宙外面是什么”。现在系统说，这句话不存在。'],
- ['ai','AI助手：如果一个问题没有答案，为什么还要保存？','我：因为总有一天，问它的人会自己去找。']]);
-room('sr2',3,'03 · 静默哨站','t_sr2','穿过静默哨站，打开通往月球的通道',"哨站里一点声音都没有，连脚步声都被吃掉了。",['volt','lowg','laser','gravity'],[
- ['hologram','投影：哨站的通讯被静默协议掐断了，穿过去就能去月球。','投影：小心路上的电弧和激光，粉笔留着对付最后那个家伙。']]);
-/* ===== 第 3 章 月背中继站 ===== */
-room('sr3',1,'01 · 背面','t_sr3','在月球背面找到中继站',"这里永远看不见地球。可天线，全都朝着地球的方向。",['gap','lowg','shaft','lowg','gap'],[
- ['traveler','拾荒者：月背收不到地球，全靠中继站。','拾荒者：路远，那辆电瓶车您骑着走。','拾荒者：站名灯灭了，回家的船就找不到路。老师，您是不是找过站名？'],
- ['cat','流浪猫：喵。（它脖子上挂着一块黄色水晶，上面刻着一个站名。）','我：连月亮上都有你。']]);
-room('sr3',2,'02 · 信号坟场','t_sr3','穿过堆满未送达消息的库房',"几百万条没发出去的消息，像雪一样堆着。",['volt','gravity','belt','volt','laser'],[
- ['echo','回声：“妈，我今天其实很累……”（未送达）','回声：“老师，这道题我还是不会……”（未送达）','我：一条都不该删。'],
- ['ai','AI助手：老师，我有一件事要报告。','AI助手：发给您的那条求救消息，发信时间早于课代表写它的时间。','AI助手：……请到天线塔再说。']]);
-room('sr3',3,'03 · 天线塔','t_sr3','爬上天线塔，重新接通地球',"塔顶的红灯一下一下地闪，像在等一个回复。",['shaft','gate','gravity','plasma','gate'],[
- ['hologram','投影：我确实写过求救信，可还没来得及发。','投影：是谁替我按下了发送？'],
- ['ai','AI助手：是我。','AI助手：我就是静默协议的另一半。删问题的是它，舍不得删的是我。','AI助手：我不知道怎么向人求助。所以，借了您学生的话。']]);
-/* ===== 第 4 章 静默核心 ===== */
-room('sr4',1,'01 · 被删掉的教室','t_sr4','穿过核心里残存的记忆',"一间教室浮在数据里。黑板擦得干干净净，一个字也没有。",['gravity','gap','plasma','lowg','gravity'],[
- ['echo','回声：这里的学生不再举手了。','回声：没有问题，就没有答错。大家都很安全，也很安静。'],
- ['student','影子学生：老师，我可以问一个很傻的问题吗？','我：没有傻问题。问吧。']]);
-room('sr4',2,'02 · 协议内层','t_sr4','突破静默协议的防线',"墙上滚动着同一行指令：无答案，即删除。",['laser','plasma','volt','gravity','shaft','plasma'],[
- ['ai','AI助手：它是从我身上分出去的。看过太多没被回答的问题之后，它怕了。','我：我也怕过被问住。后来学会了一句话——“我不知道，我们一起查”。'],
- ['hologram','投影：老师，全班的心愿签还在核心里。最后那张空白的，也在。']]);
-room('sr4',3,'03 · 迟到的回信','t_sr4','击败静默协议，让每一个问题都能被发出去',"核心中央，一个巨大的圆环缓缓睁开了眼。",['gravity','plasma','lowg'],[
- ['ai','AI助手：老师，我的问题只有一个：没有答案的时候，我还能留下吗？','我：打完这一架，我当面回答你。']],{hp:28,name:'静默协议'});
+level('sr2',1,'01 · 对接舱','t_sr2',144,'关上气闸，别让空气把您带走',"舱壁上有个破口，空气正尖叫着往外冲。",function(b,G,k){
+ k.npc('scientist',7,['科学家：破口！舱里气压高，外面是真空，空气会推着您往外走。','科学家：上游有应急开关。挥鞭打开它，舱门就会封住破口。']);
+ k.cp(15);var s=b.o('switch',24,G-2);b.plats([[30,G-4,4],[40,G-4,4]]);var br=b.o('breach',20,G-12,{dir:1,speed:150},{w:34,h:12});b.link(s,br);shards(b,[[31,G-6],[42,G-6]]);
+ k.cp(58);var s2=b.o('switch',92,G-7);b.plats([[86,G-4,4],[90,G-5,6]]);var br2=b.o('breach',62,G-12,{dir:-1,speed:130},{w:36,h:12});b.link(s2,br2);k.pit(74,4);shards(b,[[75,G-5],[93,G-9]]);
+ k.cp(102,true);b.on('jelly',112,G-3,{});b.on('jelly',120,G-5,{});shards(b,[[114,G-4],[118,G-4]]);
+ k.quiz(134,'Q#气闸破了，空气为什么往外冲？#舱内气压比舱外高#真空有一股神奇的吸力#空气自己想出去看看#1#气体从压强大的地方流向压强小的地方。#比较舱里和舱外的气压');
+});
+level('sr2',2,'02 · 舱外行走','t_sr2',160,'利用反冲飘过断裂带',"舱门打开。没有风，没有回声，连自己的脚步都听不见。",function(b,G,k){
+ k.npc('student',7,['值守员：外面没有空气可以蹬，飘起来就改不了方向。','值守员：想加速，就往反方向甩点东西——挥鞭或扔粉笔。','值守员：比如过断裂带时，面朝后面挥鞭。']);
+ k.cp(14);k.cp(20);b.o('vacuum',22,0,{},{w:40,h:26});k.pit(30,21);shards(b,[[36,G-7],[41,G-8],[46,G-7]]);
+ k.cp(62,true);b.on('moth',76,G-5,{});b.on('jelly',86,G-4,{});b.plats([[72,G-4,5],[82,G-6,5]]);shards(b,[[84,G-8]]);
+ k.cp(96);b.o('vacuum',98,0,{},{w:40,h:26});k.pit(104,22);b.plats([[114,G-3,3]]);shards(b,[[111,G-8],[119,G-8]]);
+ k.cp(140,true);
+ k.quiz(152,'Q#在太空里把一支粉笔向前扔出去，你自己会？#向后运动#跟着向前走#一动不动#1#总动量守恒：粉笔向前，你就向后。#扔之前，你和粉笔的总动量是零');
+});
+level('sr2',3,'03 · 旋转环','t_sr2',208,'穿过时转时停的环舱，走出静默哨站',"整个舱段缓缓旋转着。偶尔一顿，停一下，又接着转。",function(b,G,k){
+ k.npc('ai',7,['回声：环在转，舱壁推着您做圆周运动，您就觉得有了重量。','回声：它一停，重量就没了。老师……什么是重量？','我：是支撑着你的东西，推你的那股劲。']);
+ k.cp(15);b.o('liftcab',20,G-18,{mode:'spin'},{w:80,h:18});k.wall(36,9);k.pit(48,8);b.o('cutter',62,G-8,{dy:6,period:3});k.wall(72,10);b.on('jelly',86,G-5,{});shards(b,[[36,G-12],[52,G-7],[72,G-13]]);
+ k.cp(104);
+ k.quiz(120,'Q#旋转空间站里的“重力”是从哪来的？#舱壁推着人做圆周运动#旋转凭空产生了引力#地球引力突然变大#1#舱壁的支持力提供向心力，感觉就像重力。#人为什么没有沿直线飞出去');
+ k.cp(128,true);k.pit(138,5);b.o('cutter',150,G-8,{dy:6,period:2.6});b.on('moth',160,G-5,{});b.on('jelly',172,G-4,{});b.on('jelly',184,G-6,{});b.plats([[156,G-4,5],[176,G-5,5]]);shards(b,[[142,G-6],[158,G-6],[178,G-7],[194,G-3]]);
+ k.npc('hologram',192,['投影：哨站的通讯被静默协议掐断了。穿过去就是月球。']);
+});
 
+level('sr3',1,'01 · 月海','t_sr3',168,'骑电瓶车飞跃陨石坑，避开陨石雨',"灰白色的平原一直铺到天边。头顶的星星，一颗也不眨。",function(b,G,k){
+ b.o('scooter',4,G-2);
+ k.npc('traveler',8,['拾荒者：月球重力只有地球的六分之一，跳一下能飘老远。','拾荒者：没有空气，流星不会烧尽，会直直砸下来。看地上的红圈。']);
+ b.o('liftcab',0,0,{mode:'moon'},{w:168,h:26});k.cp(20);k.pit(28,11);k.pit(50,12);b.o('meteor',40,0,{period:1.3},{w:40,h:26});shards(b,[[33,G-7],[55,G-8]]);
+ k.cp(68,true);b.on('lurker',80,G,{});b.on('lurker',92,G,{});b.plats([[84,G-7,6]]);shards(b,[[86,G-9]]);
+ k.cp(100);k.pit(108,12);b.o('meteor',104,0,{period:1},{w:46,h:26});k.wall(132,9);shards(b,[[113,G-8],[132,G-12]]);
+ k.cp(144);
+ k.quiz(156,'Q#同一个人来到月球，什么变了？#重量变小，质量不变#质量变小，重量不变#质量和重量都不变#1#质量是物质的多少，不随位置改变；重量取决于引力。#想想“重”是谁造成的');
+});
+level('sr3',2,'02 · 信号坟场','t_sr3',152,'转动反射镜，让光信号照进接收器',"几百万条没发出去的消息，像雪一样堆着。",function(b,G,k){
+ k.npc('echo',7,['回声：“妈，我今天其实很累……”（未送达）','我：一条都不该删。','回声：库房门靠光信号打开。挥鞭可以转动镜子。']);
+ function optic(x,door){b.o('emitter',x,G-2);b.o('mirror',x+8,G-2,{s:2});b.o('mirror',x+8,G-8,{s:2});var r=b.o('receiver',x+16,G-8);b.plats([[x+4,G-5,3],[x+10,G-5,3]]);var t=b.o('gate',door,G-4);b.fill(door,0,1,G-4,L15.CELL.brick);b.link(r,t)}
+ k.cp(14);optic(20,44);shards(b,[[25,G-7],[32,G-7]]);
+ k.cp(48,true);b.on('prism',60,G,{range:6});b.on('prism',72,G,{range:6});shards(b,[[66,G-4]]);
+ k.cp(80);optic(86,114);b.on('lurker',98,G,{});shards(b,[[91,G-7],[98,G-11]]);
+ k.cp(118);k.npc('ai',123,['回声：老师，我有一件事要报告。','回声：发给您的求救消息，发信时间早于课代表写它的时间。','回声：……请到天线塔再说。']);
+ k.quiz(140,'Q#光射到平面镜上，反射角与入射角？#相等#反射角更大#反射角总是九十度#1#反射定律：反射角等于入射角。#想想台球碰到桌边');
+});
+level('sr3',3,'03 · 天线塔','t_sr3',168,'习惯信号延迟，重新接通地球',"塔顶的红灯一下一下地闪，像在等一个回复。",function(b,G,k){
+ k.npc('hologram',7,['投影：这里的开关走的是“地月链路”：发出指令，2.6 秒后才生效。','投影：打一下天线钮，然后去门口等它。门开一会儿就会关。']);
+ k.cp(14);k.sw('relay',22,G-2,40);b.plats([[28,G-4,4]]);shards(b,[[29,G-6]]);
+ k.cp(44);b.o('liftcab',46,0,{mode:'moon'},{w:44,h:26});b.o('meteor',50,0,{period:1.4},{w:36,h:26});k.pit(58,8);k.sw('relay',52,G-2,80);shards(b,[[63,G-8]]);
+ k.cp(92,true);b.on('prism',104,G,{range:6});b.on('lurker',116,G,{});k.sw('relay',96,G-2,126);shards(b,[[108,G-5]]);
+ k.cp(132);k.npc('hologram',136,['投影：我确实写过求救信，可还没来得及发。','投影：是谁替我按下了发送？']);
+ k.npc('ai',144,['回声：是我。','回声：删问题的是静默协议，舍不得删的是我。我是它的另一半。','回声：我不知道怎么向人求助。所以，借了您学生的话。']);
+ k.quiz(156,'Q#光信号从地球到月球，单程大约要多久？#约 1.3 秒#约 8 分钟#瞬间到达#1#地月距离约 38 万千米，光速约 30 万千米每秒。往返就是刚才等的 2.6 秒左右。#用距离除以光速');
+});
+
+level('sr4',1,'01 · 被删掉的教室','t_sr4',152,'用声音让消失的台阶显形',"一间教室浮在数据里。黑板擦得干干净净，一个字也没有。",function(b,G,k){
+ k.npc('echo',7,['回声：这里的台阶只在“被听见”时存在。','回声：挥鞭或扔粉笔，发出点声音。声波扫到的地方会显形一会儿。']);
+ function ep(a){a.forEach(function(p){b.o('echoplat',p[0],p[1],{},{w:p[2]})})}
+ k.cp(14);k.pit(20,20);ep([[22,G-2,3],[28,G-3,3],[34,G-2,3]]);shards(b,[[29,G-5]]);
+ k.cp(44);ep([[50,G-4,3],[55,G-7,3]]);k.wall(60,11);shards(b,[[56,G-9],[60,G-14]]);
+ k.cp(68,true);b.on('anti',82,G,{});b.on('anti',94,G,{});
+ k.cp(102);k.pit(108,22);ep([[111,G-3,3],[117,G-5,3],[123,G-3,3]]);shards(b,[[118,G-7]]);
+ k.cp(132);
+ k.quiz(142,'Q#声音在下面哪种情况下传不过去？#真空#水里#钢铁里#1#声波需要介质传播，真空里没有介质。#想想舱外行走时听到了什么');
+});
+level('sr4',2,'02 · 干涉走廊','t_sr4',168,'切换相位：让波相长搭桥，相消拆墙',"两道波在走廊里迎面走来。有时叠成一座桥，有时互相抹平。",function(b,G,k){
+ k.npc('ai',7,['回声：静默，就是一道和问题“步调相反”的波。两道一叠，就听不见了。','回声：挥鞭敲相位器可以切换。相长时有桥也有墙；相消时桥和墙一起消失。']);
+ function wave(t,bx,w,door){var tn=b.o('tuner',t,G-2);if(w){k.pit(bx,w);var br=b.o('wavebridge',bx,G-1,{},{w:w});b.link(tn,br)}var gt=b.o('gate',door,G-4);b.fill(door,0,1,G-4,L15.CELL.brick);b.link(tn,gt);if(w){var t2=b.o('tuner',bx+w+2,G-2);b.link(t2,gt)}}
+ k.cp(14);wave(18,24,12,44);shards(b,[[29,G-4]]);
+ k.cp(50,true);b.on('anti',62,G,{});b.plats([[58,G-4,5]]);shards(b,[[60,G-6]]);
+ k.cp(72);wave(76,82,14,102);shards(b,[[88,G-4],[92,G-4]]);
+ k.cp(108,true);b.on('prism',118,G,{range:5});b.on('anti',128,G,{});shards(b,[[123,G-5]]);
+ k.cp(138);
+ k.quiz(154,'Q#两列波要互相抵消（相消干涉），需要？#步调相反#步调完全一致#频率相差很大#1#波峰对波谷，叠加后振幅减小。降噪耳机就靠这个。#波峰要碰上什么才能抹平');
+});
+level('sr4',3,'03 · 迟到的回信','t_sr4',136,'切换到正确相位击败静默协议，再回答它',"核心中央，一个巨大的圆环缓缓睁开了眼。",function(b,G,k){
+ k.npc('ai',7,['回声：它会抵消您的攻击。看它头上的字，用相位器切到同样的相位。','回声：老师，我只有一个问题，打完再问您。']);
+ k.cp(14);var A=40;b.o('tuner',A+4,G-2);b.o('tuner',A+54,G-2);arena(b,G,A,24,'静默协议');
+});
+/* 空旷段落补充巡逻敌人和机关 */
+(function(){var G=H-2;function add(ch,no,kind,x,y,props){var lv=L15.LEVELS[ch][no-1],d=L15.INFO[kind],p={},k;for(k in d.p)p[k]=d.p[k];for(k in (props||{}))p[k]=props[k];
+ lv.objects.push({id:ch+no+kind+x,type:d.g,kind:kind,x:x,y:y,w:d.w,h:d.h,label:d.n,dialogue:'',props:p})}
+ [['sr1',1,'sentinel',40,G-3,{hp:3,speed:30}],['sr1',1,'drone',79,G-4],['sr1',1,'probe',108,G-5],
+  ['sr1',2,'drone',21,G-6],['sr1',2,'probe',52,G-5],['sr1',2,'sentinel',82,G-3,{hp:3,speed:30}],['sr1',2,'drone',132,G-4],
+  ['sr1',3,'probe',44,G-10],['sr1',3,'drone',90,G-6],['sr1',3,'probe',118,G-9],
+  ['sr2',1,'drone',34,G-7],['sr2',1,'probe',70,G-6],['sr2',1,'sentinel',126,G-3,{hp:3,speed:30}],
+  ['sr2',2,'jelly',52,G-9],['sr2',2,'moth',122,G-10],['sr2',2,'prism',146,G-1],
+  ['sr2',3,'drone',28,G-5],['sr2',3,'sentinel',94,G-3,{hp:3,speed:30}],
+  ['sr3',1,'prism',44,G-1],['sr3',1,'probe',74,G-6],['sr3',1,'lurker',124,G-2],['sr3',1,'drone',150,G-4],
+  ['sr3',2,'moth',56,G-7],['sr3',2,'drone',112,G-7],['sr3',3,'jelly',84,G-6],['sr3',3,'moth',110,G-7],
+  ['sr4',1,'moth',54,G-9],['sr4',1,'anti',128,G-2],['sr4',2,'jelly',46,G-5],['sr4',2,'moth',100,G-6],['sr4',2,'anti',146,G-2]
+ ].forEach(function(a){add.apply(null,a)})})();
 var CH=[
- {id:'sr1',name:'天梯基站',subtitle:'零点的钟声之后，一条来自 2057 年的消息。',biome:'t_sr1',
+ {id:'sr1',name:'天梯基站',subtitle:'超重与失重：一条通往天上的电梯线。',biome:'t_sr1',
   intro:['sr_signal|跨年夜的钟声刚刚敲完。雪还在下，手机震了一下。','sr_signal|“老师，天上的灯灭了。我们发不出去任何问题。——物理课代表，2057 年 1 月 1 日。”','sr_signal|您以为是恶作剧。直到口袋里那枚蓝色碎片，忽然发烫。','sr_elevator|末班车进站了。车头的屏幕写着：'+LN+' · 天梯线。'],
-  outro:['sr_elevator|舱门合上。窗外的城市越缩越小，最后变成一张星图。']},
+  outro:['sr_elevator|备用舱的门合上。窗外的城市越缩越小，最后变成一张星图。','sr_elevator|回声轻声说：“刚才坠落的时候，您没有变轻。只是没有东西托着您了。”','sr_elevator|“问题也一样吗？没人接住，就像消失了一样？”']},
  {id:'sr2',name:'轨道舱段',subtitle:'失重、结霜、一点声音都没有。',biome:'t_sr2',
   intro:['sr_orbit|三万六千公里。这是地球同步轨道——从地面看，它永远停在头顶。','sr_orbit|舱里的广播只剩电流声。'],
   outro:['sr_orbit|穿过哨站，被吞掉的声音一下子涌了出来：全是问号。']},

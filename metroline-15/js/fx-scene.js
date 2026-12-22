@@ -5,7 +5,8 @@ var T=32;
 function h(n){var s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s)}
 function nightness(key){var b=L15.BIOMES[key];if(!b)return 0;var c=b.sky[0],l=(parseInt(c.substr(1,2),16)*.3+parseInt(c.substr(3,2),16)*.59+parseInt(c.substr(5,2),16)*.11);return l<40?1:0}
 /* 屏幕坐标；画在背景之后、地图之前 */
-function sky(g,key,W,H,t,camX){if(!nightness(key))return;var i,x,y;g.save();
+var INDOOR={lab:1,lava:1,underground:1,icecave:1,station:1,metro:1,chaos:1};
+function sky(g,key,W,H,t,camX){if(!nightness(key)||INDOOR[key]||String(key).indexOf('t_sr')===0)return;var i,x,y;g.save();
  for(i=0;i<70;i++){x=((h(i)*W*1.3-camX*.03)%W+W)%W;y=h(i+99)*H*.5;g.globalAlpha=.25+.55*Math.abs(Math.sin(t*(.6+h(i+7))+i));g.fillStyle='#eaf4ff';g.fillRect(x,y,i%9?1.5:2.5,i%9?1.5:2.5)}
  var mx=W*.8-camX*.01%40,my=H*.17,mr=Math.max(16,H*.045);g.globalCompositeOperation='lighter';
  var halo=g.createRadialGradient(mx,my,mr*.5,mx,my,mr*5);halo.addColorStop(0,'rgba(190,215,255,.35)');halo.addColorStop(1,'rgba(190,215,255,0)');g.globalAlpha=1;g.fillStyle=halo;g.fillRect(mx-mr*5,my-mr*5,mr*10,mr*10);
@@ -17,14 +18,17 @@ function sky(g,key,W,H,t,camX){if(!nightness(key))return;var i,x,y;g.save();
  g.restore()}
 function solid(R,cx,cy){var row=R.cells[cy],v=row&&row[cx];return v===1||v===2||v===4||v===5}
 /* 脚下阴影：向下找最近的地面，离得越高越淡 */
-function shadow(g,R,o){var x=o.x+o.w/2,cx=Math.floor(x/T),cy=Math.floor((o.y+o.h-1)/T),i;
- for(i=0;i<8;i++){if(solid(R,cx,cy+i)){var top=(cy+i)*T,d=Math.max(0,top-(o.y+o.h)),a=Math.max(0,.34-d/600),w=o.w*.7*Math.max(.4,1-d/300);if(top<o.y+o.h-6)return;
-   g.fillStyle='rgba(6,12,30,'+a+')';g.beginPath();g.ellipse(x,top+2,w,3.5,0,0,6.283);g.fill();return}}}
+function shadow(g,R,o){var x=o.x+o.w/2,feet=o.y+o.h,cx=Math.floor(x/T),cy=Math.floor((feet-1)/T),i,top=1e9;
+ for(i=0;i<9;i++)if(solid(R,cx,cy+i)&&(cy+i)*T>=feet-6){top=(cy+i)*T;break}
+ (R.platforms||[]).concat(R.gates||[]).forEach(function(m){if(!m.gone&&x>=m.x&&x<=m.x+m.w&&m.y>=feet-6&&m.y<top)top=m.y});
+ var d=Math.max(0,top-feet);if(d>256)return;var a=.34*(1-d/300),w=o.w*.7*(1-d/420);
+ g.fillStyle='rgba(6,12,30,'+a+')';g.beginPath();g.ellipse(x,top+2,w,3.5,0,0,6.283);g.fill()}
 /* 世界坐标；画在地图之后、角色之前 */
 function ground(g,R,P,t,vis){
  R.npcs.forEach(function(n){if(vis(n)&&!(n.p&&n.p.hidden))shadow(g,R,n)});
  R.enemies.forEach(function(e){if(!e.dead&&vis(e))shadow(g,R,e)});
  R.scooters.forEach(function(s){if(!s.used&&vis(s))shadow(g,R,s)});
+ if(R.boss&&!R.boss.dead)shadow(g,R,R.boss);
  if(P&&!(P.dead>0))shadow(g,R,P)}
 /* 灯光落在地面上的光池 + 雪面 / 冰面闪光 */
 function pools(g,R,t,x0,x1,y0,y1,lights){if(!GFX.fx.on)return;g.save();g.globalCompositeOperation='lighter';

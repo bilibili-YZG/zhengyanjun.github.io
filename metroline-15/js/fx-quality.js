@@ -20,7 +20,6 @@ function watch(name){var f=GFX[name];if(!f)return;GFX[name]=function(g,e){
  if(!s){s={hit:false,dead:!!e.dead,k:0,d:1,big:big};info.set(e,s);if(foes.length>60)foes.shift();foes.push(e)}
  if(hit&&!s.hit){s.k=1;s.d=e.x+e.w/2>px?1:-1;boom(e.x+e.w/2,e.y+e.h/2,false);}
  s.hit=hit;s.k*=.82;
- if(!e.dead)shadow(g,e.x+e.w/2,e.y+e.h,e.w,.5);
  g.save();g.translate(big?0:s.d*s.k*7,0);
  if(hit&&'filter' in g&&on('glow'))g.filter='brightness(2.4)';
  f.apply(GFX,arguments);g.restore()}}
@@ -30,7 +29,6 @@ watch('enemy');watch('boss');
 var hero=GFX.hero,floor=0;
 GFX.hero=function(g,o,t,accent){if(!o||o.hp===undefined)return hero.apply(GFX,arguments);
  var x=o.x+o.w/2,y=o.y+o.h;px=x;if(o.ground)floor=y;
- var high=floor-y;if(high>-4&&high<160)shadow(g,x,floor,o.w*(1-high/260),.6*(1-high/170));
  if(o.ground&&on('glow')&&cold(L15.curBiome)){g.save();g.translate(0,y*2);g.scale(1,-1);hero.call(GFX,g,o,t,accent,.16);g.restore()}
  hero.apply(GFX,arguments)};
 
