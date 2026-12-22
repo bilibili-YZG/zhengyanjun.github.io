@@ -41,8 +41,9 @@ var _tile=G.drawTile;G.drawTile=function(g,set,v,x,y,open){_tile.apply(this,argu
  var T=32,px=x*T,py=y*T,n=x*13+y*31,top=open===true||(open&&open.top),i;
  if(k==='t_sr3'){g.fillStyle='#4d4c49';g.fillRect(px,py,T,T);for(i=0;i<3;i++){g.fillStyle='#3a3937';circ(g,px+5+h(n+i)*22,py+8+h(n+i+4)*20,2+h(n+i+8)*3);g.fill()}}
  else{g.fillStyle=k==='t_sr4'?'#2c1036':k==='t_sr2'?'#2a2d52':'#24435e';g.fillRect(px,py,T,T);
-  g.strokeStyle=k==='t_sr4'?'rgba(255,111,216,.5)':k==='t_sr2'?'rgba(183,166,255,.4)':'rgba(111,240,255,.4)';g.lineWidth=1;g.strokeRect(px+2.5,py+2.5,T-5,T-5);
-  if(h(n)>.7){g.fillStyle=g.strokeStyle;g.fillRect(px+7,py+14,18,3)}}
+  /* v1.2.31 舱板去掉描边框，改成左上受光 */
+  g.fillStyle='rgba(255,255,255,.08)';g.fillRect(px,py,T,3);g.fillRect(px,py,3,T);g.fillStyle='rgba(0,0,0,.26)';g.fillRect(px,py+T-3,T,3);g.fillRect(px+T-3,py,3,T);
+  if(h(n)>.7){g.fillStyle=k==='t_sr4'?'rgba(255,111,216,.7)':k==='t_sr2'?'rgba(183,166,255,.65)':'rgba(111,240,255,.65)';g.fillRect(px+7,py+14,18,3)}}
  if(top){g.fillStyle=k==='t_sr4'?'#ffc4ef':k==='t_sr3'?'#e8e6df':k==='t_sr2'?'#ded6ff':'#bff8ff';g.fillRect(px,py,T,4)}};
 /* 低重力场 */
 function zones(g,list,t){list.forEach(function(z){g.save();g.fillStyle='rgba(110,200,255,.07)';g.strokeStyle='rgba(150,220,255,.45)';g.setLineDash([10,8]);g.lineDashOffset=t*20;g.beginPath();g.roundRect(z.x,z.y,z.w,z.h,24);g.fill();g.stroke();

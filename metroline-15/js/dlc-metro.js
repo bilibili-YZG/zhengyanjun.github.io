@@ -240,6 +240,9 @@ function person(g,body,head,hair,lean,legPh,armUp){ /* 小人：身体 / 头 / �
  g.fillStyle='#232b36';g.fillRect(-6,-18+Math.sin(legPh)*3,5,18);g.fillRect(1,-18-Math.sin(legPh)*3,5,18);
  g.fillStyle=body;g.beginPath();g.roundRect(-10,-46,20,30,5);g.fill();
  g.fillStyle=head;ell(g,0,-53,8,8.5);g.fill();g.fillStyle=hair;g.beginPath();g.arc(0,-55,8.6,Math.PI,0);g.fill();
+ /* v1.2.29 左上受光，无描边 */
+ var q=g.createLinearGradient(-10,-46,10,-16);q.addColorStop(0,'rgba(255,240,220,.32)');q.addColorStop(.45,'rgba(255,255,255,0)');q.addColorStop(1,'rgba(8,8,30,.4)');g.fillStyle=q;g.beginPath();g.roundRect(-10,-46,20,30,5);g.fill();
+ g.fillStyle='rgba(8,8,30,.3)';g.fillRect(2,-16,4,14);g.fillStyle='rgba(255,255,255,.3)';ell(g,-3,-56,3.4,2);g.fill();
  g.restore()}
 var E={
  commuter:function(g,e,t){var cx=e.x+e.w/2,by=e.y+e.h,cs=e.cs||'wait',run=cs==='rush',fl=e.flash>0;g.translate(cx,by);g.scale(e.face||1,1);

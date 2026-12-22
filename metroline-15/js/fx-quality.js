@@ -41,18 +41,18 @@ var ground=FXScene.ground;FXScene.ground=function(g){ground.apply(this,arguments
  g.restore()};
 
 /* 远景：轻虚化 + 雾 */
-var small=document.createElement('canvas'),sg=small.getContext('2d'),bg=GFX.drawBg;
+var bg=GFX.drawBg;
 GFX.drawBg=function(g,key,W,H0,camX,camY,sc,time){bg.apply(GFX,arguments);
- if(on('glow')){var w=Math.ceil(W/2.5),h=Math.ceil(H0/2.5);if(small.width!==w||small.height!==h){small.width=w;small.height=h}
-  sg.globalCompositeOperation='copy';sg.drawImage(g.canvas,0,0,w,h);g.save();g.globalAlpha=.7;g.drawImage(small,0,0,W,H0);g.restore()}
- if(on('atmo')){for(var i=0;i<5;i++){var span=W+600,x=((i*span/5+time*(6+i*2)-camX*sc*.12)%span+span)%span-300;blob(g,FOG,x,H0*(.68+.05*(i%3)),300,H0*.16,.16)}}};
+ /* v1.2.28 背景压淡一层，让角色和危险物靠前；不再做整屏虚化 */
+ g.fillStyle='rgba(20,30,55,.13)';g.fillRect(0,0,W,H0);
+ if(on('atmo')){for(var i=0;i<5;i++){var span=W+600,x=((i*span/5+time*(6+i*2)-camX*sc*.12)%span+span)%span-300;blob(g,FOG,x,H0*(.68+.05*(i%3)),300,H0*.16,.09)}}};
 
 /* 前景层、主光方向、场景淡入 */
 var key0=null,fade=0,gl=0,grade=FXScene.grade;
 FXScene.grade=function(g,key,W,H0){grade.apply(this,arguments);var t=now(),dt=Math.min(.05,t-gl),i;gl=t;
  if(key!==key0){key0=key;fade=1}
  g.save();
- if(on('glow')){var s=sun(),x0=s[0]<0?0:W,gr=g.createLinearGradient(x0,0,W-x0,H0);gr.addColorStop(0,'rgba('+s[1]+',.14)');gr.addColorStop(.5,'rgba('+s[1]+',0)');gr.addColorStop(1,'rgba(4,8,24,.22)');g.fillStyle=gr;g.fillRect(0,0,W,H0)}
+ if(on('glow')){var s=sun(),x0=s[0]<0?0:W,gr=g.createLinearGradient(x0,0,W-x0,H0);gr.addColorStop(0,'rgba('+s[1]+',.07)');gr.addColorStop(.5,'rgba('+s[1]+',0)');gr.addColorStop(1,'rgba(4,8,24,.12)');g.fillStyle=gr;g.fillRect(0,0,W,H0)}
  if(on('weather')){var snow=cold(key);for(i=0;i<9;i++){var z=1+(i%3)*.6,x=((i*137+t*(snow?-60:9)*z)%(W+80)+W+80)%(W+80)-40,y=((i*89+t*(snow?45:-12)*z)%(H0+80)+H0+80)%(H0+80)-40,r=(snow?5:3)*z;blob(g,MOTE,x,y,r,r,snow?.45:.3)}}
  if(fade>0){g.globalAlpha=fade*fade;g.fillStyle='#050b16';g.fillRect(0,0,W,H0);fade-=dt*2.2}
  g.restore()};
