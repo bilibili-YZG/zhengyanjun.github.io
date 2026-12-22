@@ -29,7 +29,7 @@ watch('enemy');watch('boss');
 var hero=GFX.hero,floor=0;
 GFX.hero=function(g,o,t,accent){if(!o||o.hp===undefined)return hero.apply(GFX,arguments);
  var x=o.x+o.w/2,y=o.y+o.h;px=x;if(o.ground)floor=y;
- if(o.ground&&on('glow')&&cold(L15.curBiome)){g.save();g.translate(0,y*2);g.scale(1,-1);hero.call(GFX,g,o,t,accent,.16);g.restore()}
+ /* 雪地倒影实机看像红色污渍，已去掉 */
  hero.apply(GFX,arguments)};
 
 var ground=FXScene.ground;FXScene.ground=function(g){ground.apply(this,arguments);
@@ -44,7 +44,8 @@ var ground=FXScene.ground;FXScene.ground=function(g){ground.apply(this,arguments
 var bg=GFX.drawBg;
 GFX.drawBg=function(g,key,W,H0,camX,camY,sc,time){bg.apply(GFX,arguments);
  /* v1.2.28 背景压淡一层，让角色和危险物靠前；不再做整屏虚化 */
- g.fillStyle='rgba(20,30,55,.13)';g.fillRect(0,0,W,H0);
+ if(/^(snow|forest)$/.test(key)){g.fillStyle='rgba(20,30,55,.08)';g.fillRect(0,0,W,H0)}
+ else if(/^(underground|lab|chaos|icecave|redforest|t_m2|t_m3|t_sr2|t_sr3|t_sr4)$/.test(key)){g.save();g.globalCompositeOperation='lighter';g.fillStyle='rgba(22,32,52,.55)';g.fillRect(0,0,W,H0);g.restore()}
  if(on('atmo')){for(var i=0;i<5;i++){var span=W+600,x=((i*span/5+time*(6+i*2)-camX*sc*.12)%span+span)%span-300;blob(g,FOG,x,H0*(.68+.05*(i%3)),300,H0*.16,.09)}}};
 
 /* 前景层、主光方向、场景淡入 */
@@ -52,7 +53,7 @@ var key0=null,fade=0,gl=0,grade=FXScene.grade;
 FXScene.grade=function(g,key,W,H0){grade.apply(this,arguments);var t=now(),dt=Math.min(.05,t-gl),i;gl=t;
  if(key!==key0){key0=key;fade=1}
  g.save();
- if(on('glow')){var s=sun(),x0=s[0]<0?0:W,gr=g.createLinearGradient(x0,0,W-x0,H0);gr.addColorStop(0,'rgba('+s[1]+',.07)');gr.addColorStop(.5,'rgba('+s[1]+',0)');gr.addColorStop(1,'rgba(4,8,24,.12)');g.fillStyle=gr;g.fillRect(0,0,W,H0)}
+ if(on('glow')){var s=sun(),x0=s[0]<0?0:W,gr=g.createLinearGradient(x0,0,W-x0,H0);gr.addColorStop(0,'rgba('+s[1]+',.07)');gr.addColorStop(.5,'rgba('+s[1]+',0)');gr.addColorStop(1,'rgba(4,8,24,.04)');g.fillStyle=gr;g.fillRect(0,0,W,H0)}
  if(on('weather')){var snow=cold(key);for(i=0;i<9;i++){var z=1+(i%3)*.6,x=((i*137+t*(snow?-60:9)*z)%(W+80)+W+80)%(W+80)-40,y=((i*89+t*(snow?45:-12)*z)%(H0+80)+H0+80)%(H0+80)-40,r=(snow?5:3)*z;blob(g,MOTE,x,y,r,r,snow?.45:.3)}}
  if(fade>0){g.globalAlpha=fade*fade;g.fillStyle='#050b16';g.fillRect(0,0,W,H0);fade-=dt*2.2}
  g.restore()};
