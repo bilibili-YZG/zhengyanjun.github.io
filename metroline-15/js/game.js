@@ -504,7 +504,7 @@ function updatePlayer(dt){if(cheatOn&&P){stats.assist=1;if(CH('infDash')){P.stam
   if(ov(pr,{x:ex.x,y:ex.y,w:ex.w,h:ex.h})){
    if(ex.locked){p.exitT=0;if(!p.warned){p.warned=true;toast(yl>0?'出口被封锁：还差 '+yl+' 枚黄色水晶':'出口被封锁：先击败守关者')}}
    else if(p.dash>0||p.hurt>0){p.exitT=0} /* 冲刺 / 被击飞时穿过出口不算：避免莫名其妙过关 */
-   else{p.exitT=(p.exitT||0)+dt;if(p.exitT>=.3){var rs=window.roomStart,all=R.shards.length,have=R.shards.filter(function(x){return x.got}).length,sec=Math.round((stats.time||0)-(rs?rs.t:0)),hurt=(stats.hurt||0)-(rs?rs.h:0);finishRoom();if(rs&&GFX.card)GFX.card('过关 · 用时 '+Math.floor(sec/60)+':'+('0'+sec%60).slice(-2)+' · 受伤 '+hurt+' 次'+(all?' · 收集 '+have+'/'+all:''))}}}
+   else{p.exitT=(p.exitT||0)+dt;if(p.exitT>=.3){var rs=window.roomStart,all=R.shards.length,have=R.shards.filter(function(x){return x.got}).length,sec=Math.round((stats.time||0)-(rs?rs.t:0)),hurt=(stats.hurt||0)-(rs?rs.h:0);finishRoom();if(rs&&prefs.clearCard!==false&&GFX.card)GFX.card('过关 · 用时 '+Math.floor(sec/60)+':'+('0'+sec%60).slice(-2)+' · 受伤 '+hurt+' 次'+(all?' · 收集 '+have+'/'+all:''))}}}
   else{p.exitT=0;p.warned=false}}
  // 动画状态
  p.state=p.hurt>0?'hurt':p.dash>0?'dash':p.atk>0?'attack':!p.ground?(p.vy<0?'jump':'fall'):Math.abs(p.vx)>30?'run':'idle'}
@@ -848,7 +848,7 @@ function openChapters(){var box=$('chapterList');box.innerHTML='';campaign.chapt
   box.appendChild(d)});show('chapters',true);chaptersFrom=chaptersFrom||'menu'}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function qa(sel){return Array.prototype.slice.call(document.querySelectorAll(sel))}
-function syncSettings(){$('setVolMusic').value=prefs.volMusic!=null?prefs.volMusic:55;$('setVolSfx').value=prefs.volSfx!=null?prefs.volSfx:85;applyVol();fillPadSel();$('setHpPos').value=prefs.hpPos||'auto';['infJump','infDash','speed','bossWeak'].forEach(function(k){$('setCh_'+k).checked=CH(k)});$('setCh_bossWeakMul').value=bossWeakMul();$('bossWeakMulVal').textContent='×'+bossWeakMul();$('setCtlOp').value=prefs.ctlOp!=null?prefs.ctlOp:70;applyCtlOp();renderBinds();$('setLockHp').checked=!!prefs.lockHp;$('setMute').checked=!prefs.mute;qa('[name=ctlSize]').forEach(function(r){r.checked=+r.value===prefs.size});qa('[name=ctlMode]').forEach(function(r){r.checked=r.value===prefs.controls});qa('[data-preset]').forEach(function(b){b.onclick=function(){var v=b.dataset.preset,ultra=v==='ultra';
+function syncSettings(){$('setVolMusic').value=prefs.volMusic!=null?prefs.volMusic:55;$('setVolSfx').value=prefs.volSfx!=null?prefs.volSfx:85;applyVol();fillPadSel();$('setHpPos').value=prefs.hpPos||'auto';['infJump','infDash','speed','bossWeak'].forEach(function(k){$('setCh_'+k).checked=CH(k)});$('setCh_bossWeakMul').value=bossWeakMul();$('bossWeakMulVal').textContent='×'+bossWeakMul();$('setCtlOp').value=prefs.ctlOp!=null?prefs.ctlOp:70;applyCtlOp();renderBinds();$('setLockHp').checked=!!prefs.lockHp;$('setClearCard').checked=prefs.clearCard!==false;$('setMute').checked=!prefs.mute;qa('[name=ctlSize]').forEach(function(r){r.checked=+r.value===prefs.size});qa('[name=ctlMode]').forEach(function(r){r.checked=r.value===prefs.controls});qa('[data-preset]').forEach(function(b){b.onclick=function(){var v=b.dataset.preset,ultra=v==='ultra';
  if(ultra&&window.ULTRA){ULTRA.select(false)}
  prefs.ultra=ultra;FX_KEYS.forEach(function(k){if(k!=='lowhp'&&k!=='vibe')prefs.fx[k]=ultra?'auto':v});window.FX_LOW=false;savePrefs();resize();syncSettings();
  toast('画质预设：'+b.textContent+(ultra&&window.ULTRA?'（'+ULTRA.TIER_NAMES[ULTRA.tier]+'，手动极致不自动降档）':''),ultra?2600:1600)}});
@@ -901,6 +901,7 @@ $('setVolMusic').oninput=function(e){prefs.volMusic=+e.target.value;applyVol();s
 $('setVolSfx').oninput=function(e){prefs.volSfx=+e.target.value;applyVol();savePrefs();AudioFX.sfx('select')};
 $('setCtlOp').oninput=function(e){prefs.ctlOp=+e.target.value;applyCtlOp();savePrefs()};
 $('setLockHp').onchange=function(e){prefs.lockHp=e.target.checked;savePrefs();toast(prefs.lockHp?'锁血已开启：受伤不再扣血（通关不计入「无伤」成就）':'锁血已关闭',2400)};
+$('setClearCard').onchange=function(e){prefs.clearCard=e.target.checked;savePrefs();toast(prefs.clearCard?'过关结算提示已开启':'过关结算提示已关闭',1800)};
 $('setMute').onchange=function(e){prefs.mute=!e.target.checked;savePrefs();applyPrefs()};
 qa('[name=ctlSize]').forEach(function(r){r.onchange=function(){prefs.size=+r.value;savePrefs();applyPrefs()}});
 FX_KEYS.forEach(function(k){qa('[name=fx_'+k+']').forEach(function(r){r.onchange=function(){prefs.fx[k]=r.value;savePrefs();applyPrefs();syncSettings();toast(FX_NAMES[k]+'：'+({auto:'自动（触屏设备默认关）',on:'已开启',off:'已关闭'})[r.value],1600)}})});

@@ -29,8 +29,9 @@
 - 对话 talk：ValentinPetiteau「Finger - slide - wood - tap 2」#567863（指尖敲木梁，CC0）
 - 宝石 shard：cabled_mess「20180325_Wine glass」#566925（酒杯单音，CC0）
 - 重生点 check：s-light「singing bowl - single strike 4」#415137（颂钵，CC0）
-- 成就 win：olver「HARP GLISSANDO UP」#505063（竖琴滑奏，CC0）+ 上条颂钵垫底分层
-- 跳跃 jump/djump：brandondelehoy「Jacket/Cloth Rustle 1」#494791（衣料摩擦，CC0）
+- 成就 win：Beetlemuse「Level Up / Mission Complete」#528958（管弦号角式解锁仪式音，CC0）
+- 跳跃 jump：brandondelehoy「Jacket/Cloth Rustle 1」#494791（衣料摩擦，CC0）
+- 二段跳 djump：qubodup「Swosh / Whoosh / Air Cut」#60030（竹棍破空实录，Zoom H2，CC0）
 - 门 door：soundofsong「door creak 1」#647646（老木门吱呀，CC0）
 - 界面 select/switch/plate/bad/kill/bounce：同上 ValentinPetiteau 木梁敲击 #567863 不同敲击点/音高，kill/bounce 叠 brandondelehoy 衣料 #494791
 - 冲刺 dash/挥砍 slash：同上 brandondelehoy 衣料 #494791 变速滤波
