@@ -122,7 +122,7 @@ SKYX.atk=function(b){if(!finale()||!NAMES[b.atk])return false;var f=fx(),ph=b.ph
  if(a==='well'&&f.well>0)a='sweep';if(a==='shadow'&&f.ghost)a='wall';
  f.name=NAMES[a];f.nameT=1.4;var dur=2;
  if(a==='sweep'){var low=Math.random()<.5;for(i=0;i<=ph;i++){var l=i%2?!low:low;f.beams.push({y:l?floor-24:floor-150,h:l?18:88,wait:.9+i*.85,live:.35,low:l})}dur=1.6+ph*.85}
- else if(a==='wall'){var left=(b.p.left||0)*T,right=C.R.w-T;for(i=0;i<(ph>1?2:1);i++){var fromR=i%2===0;f.walls.push({x:fromR?right:left,dir:fromR?-1:1,left:left,right:right,gap:Math.random()<.5?floor-70:floor-190,floor:floor,wait:.8+i*1.5})}dur=3.2+ph*.6}
+ else if(a==='wall'){var left=(b.p.left||0)*T,right=b.p.right!=null?b.p.right*T:C.R.w-T;for(i=0;i<(ph>1?2:1);i++){var fromR=i%2===0;f.walls.push({x:fromR?right:left,dir:fromR?-1:1,left:left,right:right,gap:Math.random()<.5?floor-70:floor-190,floor:floor,wait:.8+i*1.5})}dur=3.2+ph*.6}
  else if(a==='collapse'){for(i=0;i<3+ph;i++)f.holes.push({x:0,y:0,wait:i*.55,t:.95,set:false});dur=1.8+ph*.55}
  else if(a==='well'){f.well=6;f.wellG=Math.random()<.5?.35:1.7;C.toast(f.wellG<1?'重力被调低了！':'重力被调高了！',1400);dur=1}
  else if(a==='shadow'){f.ghost={t:7,delay:1.5};C.toast('它在重放您 1.5 秒前的动作',1600);dur=.8}

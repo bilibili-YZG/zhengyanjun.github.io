@@ -177,7 +177,7 @@ function bossAtk(b,fy,minX,maxX){var ph=b.phase,p=C.P,pcx=p.x+p.w/2,pcy=p.y+p.h/
 function bossLand(b,fy){var ph=b.phase;sfx('boom');confetti(b.x+b.w/2,fy-24,34);C.shake(12);C.hitstop(.04);C.emit(b.x+b.w/2,fy,'#ffe9a8',28,340,.7);b.air=false;b.y=b.hy;
  var sp=300+ph*50;C.shoot(b.x+4,fy-14,-sp,0,{wave:true,r:12,col:'#ffd23f',life:2.2,deflect:false,pierce:true});C.shoot(b.x+b.w-4,fy-14,sp,0,{wave:true,r:12,col:'#ffd23f',life:2.2,deflect:false,pierce:true})}
 function bossStep(b,dt){
- var r=C.R,p=C.P,ph=b.phase,pcx=p.x+p.w/2,bcx=b.x+b.w/2,fy=b.hy+b.h,minX=b.p&&b.p.left!=null?b.p.left*T:T,maxX=r.w-T-b.w,i;
+ var r=C.R,p=C.P,ph=b.phase,pcx=p.x+p.w/2,bcx=b.x+b.w/2,fy=b.hy+b.h,minX=b.p&&b.p.left!=null?b.p.left*T:T,maxX=b.p&&b.p.right!=null?b.p.right*T-b.w:r.w-T-b.w,i;
  b.amb=(b.amb||0)-dt;if(b.amb<=0){b.amb=.1;C.emit(C.cam.x+rnd(0,C.W/C.sc),C.cam.y+rnd(-10,24),pick(COLS),1,40,2.4,70)} /* 场地里一直飘着彩纸 */
  b.mouth=Math.max(0,(b.mouth||0)-dt*2);b.stomp=Math.max(0,(b.stomp||0)-dt*2);
  if(b.lastPh==null)b.lastPh=0;

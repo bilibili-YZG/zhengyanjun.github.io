@@ -32,5 +32,5 @@ L15.addLevel('ny2',1,L15.R("01 · 零点钟魔",'t_ny2',180,28,"登上钟楼，�
  b.o('balloons',121,G-4,{});b.o('balloons',139,G-4,{});b.o('balloons',159,G-4,{});b.o('partytree',130,G-6,{});b.o('partytree',165,G-6,{});b.o('giftpile',152,G-1,{});
  for(var x=120;x<176;x+=8){b.o('lamp',x,5)}
  b.plats([[124,G-6,6],[168,G-6,6],[144,G-9,9]]);b.o('cake',148,G-11);b.o('candy',126,G-8);b.o('candy',170,G-8);
- b.on('boss',148,G,{boss:'midnight',hp:26,left:118},{w:7,h:6,label:'零点钟魔'});
+ b.on('boss',148,G,{boss:'midnight',hp:26,left:116,right:178},{w:7,h:6,label:'零点钟魔'});
 }));

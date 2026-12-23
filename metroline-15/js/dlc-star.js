@@ -50,5 +50,10 @@ function zones(g,list,t){list.forEach(function(z){g.save();g.fillStyle='rgba(110
  g.fillStyle='rgba(190,235,255,.7)';var n=Math.floor(z.w*z.h/9000);for(var i=0;i<n;i++){var y=z.y+z.h-((t*(14+h(i)*26)+h(i+3)*z.h)%z.h);circ(g,z.x+h(i+9)*z.w,y,1.5+h(i+1)*1.5);g.fill()}g.restore()})}
 /* 静默协议专属招式「静默脉冲」：收缩预警圈之后放出一圈慢速弹幕，留有一个缺口 */
 function pulse(g,b,t){if(b.state!=='wind'||b.atk!=='pulse')return;var x=b.x+b.w/2,y=b.y+b.h*.45,u=Math.max(0,b.timer)/.9;g.save();g.strokeStyle='rgba(255,111,216,'+(1-u*.6)+')';g.lineWidth=4;g.setLineDash([12,8]);circ(g,x,y,40+u*150);g.stroke();g.restore()}
-window.STARX={zones:zones,pulse:pulse};
+/* Boss 封场屏障（v1.3.4）：左右两道半透明能量帘，粉色数据流向上飘，不是硬边框 */
+function seal(g,R,t){var b=R.boss;if(!b||!b.started||b.dead||b.state==='dying'||!b.p||b.p.right==null)return;var T=32,lx=(b.p.left||0)*T,rx=b.p.right*T,H=R.h,col=b.type==='midnight'?'255,210,63':'255,111,216',col2=b.type==='midnight'?'255,240,180':'255,196,239';
+ [lx,rx].forEach(function(x,side){g.save();var gr=g.createLinearGradient(x-26,0,x+26,0);gr.addColorStop(0,'rgba('+col+',0)');gr.addColorStop(.5,'rgba('+col+',.20)');gr.addColorStop(1,'rgba('+col+',0)');g.fillStyle=gr;g.fillRect(x-26,0,52,H);
+  g.globalCompositeOperation='lighter';for(var i=0;i<26;i++){var yy=H-((t*(36+h(i+side*40)*70)+h(i+3+side)*H)%H);g.fillStyle='rgba('+col2+','+(.18+h(i+7)*.4)+')';g.fillRect(x-14+h(i+11+side*7)*28,yy,3,10+h(i+5)*30)}
+  g.strokeStyle='rgba('+col+',.55)';g.lineWidth=2;g.setLineDash([14,10]);g.lineDashOffset=-t*46;g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke();g.restore()})}
+window.STARX={zones:zones,pulse:pulse,seal:seal};
 })();

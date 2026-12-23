@@ -60,7 +60,7 @@ function level(ch,no,name,theme,W,objective,intro,fn){L15.addLevel(ch,no,L15.R(n
  function wall(x,h){b.fill(x,G-h,2,h,L15.CELL.brick)}
  function sw(kind,x,y,target){var a=b.o(kind,x,y);var t=b.o('gate',target,G-4);b.fill(target,0,1,G-4,L15.CELL.brick);b.link(a,t);return a}
  fn(b,G,{cp:cp,pit:pit,wall:wall,sw:sw,npc:function(k,x,a){npc(b,k,x,a)},quiz:function(x,q){lockGate(b,x,q)}})}))}
-function arena(b,G,a,hp,label){b.o('checkpoint',a+2,G-2);b.o('heart',a+5,G-2);b.plats([[a+10,G-5,6],[a+44,G-5,6],[a+27,G-9,8]]);b.on('boss',a+38,G,{boss:'silence',hp:hp,left:a},{w:6,h:6,label:label})}
+function arena(b,G,a,hp,label){b.o('checkpoint',a+2,G-2);b.o('heart',a+5,G-2);b.plats([[a+10,G-5,6],[a+44,G-5,6],[a+27,G-9,8]]);b.on('boss',a+38,G,{boss:'silence',hp:hp,left:a,right:a+62},{w:6,h:6,label:label})}
 
 level('sr2',1,'01 · 对接舱','t_sr2',144,'关上气闸，别让空气把您带走',"舱壁上有个破口，空气正尖叫着往外冲。",function(b,G,k){
  k.npc('scientist',7,['科学家：破口！舱里气压高，外面是真空，空气会推着您往外走。','科学家：上游有应急开关。挥鞭打开它，舱门就会封住破口。']);

@@ -467,6 +467,8 @@ function updatePlayer(dt){if(cheatOn&&P){stats.assist=1;if(CH('infDash')){P.stam
  for(i=0;i<R.gems.length;i++){var gz=R.gems[i];if(!gz.gone&&Math.abs(p.x+p.w/2-(gz.x+gz.w/2))<30&&Math.abs(p.y+p.h/2-(gz.y+gz.h/2))<36){gz.gone=true;gz.t=2.8;p.dashUsed=false;p.dashCd=0;p.stam=p.stamMax;p.jumps=Math.min(p.jumps,1);AudioFX.sfx('bounce');emit(gz.x+16,gz.y+16,'#7dffe8',16,200);toast('冲刺与二段跳已恢复',900)}}
  // 位移
  p.vx+=(p.ax||0)*dt;if(R.kn){var vcap=p.dash>0?520:330;if(p.vx>vcap)p.vx=vcap;else if(p.vx<-vcap)p.vx=-vcap} /* 骑士战限速：普通 330、冲刺 520（原冲刺 740） */var vxo=p.vx;moveX(p,p.vx*dt);moveY(p,p.vy*dt);
+ /* Boss 封场（v1.3.4）：关卡数据给了 left/right 的 Boss 战开始后，左右升起屏障，主角不能逃出场地；击败/落幕后解封，死亡重生 Boss 重置自然解封 */
+ var sb=R.boss;if(sb&&sb.started&&!sb.dead&&sb.state!=='dying'&&sb.p&&sb.p.right!=null){var sl=(sb.p.left||0)*T,sr=sb.p.right*T;if(!sb.sealOn){sb.sealOn=true;AudioFX.sfx('door');toast(sb.type==='silence'?'静默屏障升起——只能在核心里决一胜负！':'屏障升起——只能在广场里决一胜负！',1800)}if(p.x<sl){p.x=sl;if(p.vx<0)p.vx=0}if(p.x+p.w>sr){p.x=sr-p.w;if(p.vx>0)p.vx=0}}
  if(p.ground&&!p.wasGround){if(p.slam){slamLand()}else if(p.fall>260){p.sx=1.22;p.sy=.8;AudioFX.sfx('land');shake=Math.max(shake,Math.min(4,p.fall/250));emit(p.x+p.w/2,p.y+p.h,'#dfeef3',Math.min(10,p.fall/90|0),110,.4)}}
  if(p.ground)p.slam=false;
  if(p.ride){p.roll=(p.roll||0)+Math.abs(p.vx)*dt/6;if(p.ground&&Math.abs(p.vx)>120&&Math.random()<.25)emit(p.x+p.w/2-p.face*26,p.y+p.h-3,'#c9f7d5',1,40,.35,0)}
@@ -594,7 +596,7 @@ function updateBoss(dt){var b=R.boss;if(!b||b.dead)return;b.flash=Math.max(0,b.f
  if(!b.started){var trig=R.triggers.length&&R.triggers.every(function(t){return t.used});if((trig&&state==='play')||Math.abs(pcx-bcx)<340){b.started=true;b.timer=1.2;AudioFX.sfx('roar');shake=10;toast(b.label+' 拦住了去路！')}return}
  if(b.type!=='midnight'&&(b.state!=='atk'||(b.atk!=='charge'&&b.atk!=='express'))){if(!(b.rev&&b.state==='wind'))b.face=pcx<bcx?-1:1};
  if(b.type==='spore'){b.y=b.hy-30+Math.sin(time*1.6)*18}
- var minX=b.p&&b.p.left!=null?b.p.left*T:T,maxX=R.w-T-b.w;
+ var minX=b.p&&b.p.left!=null?b.p.left*T:T,maxX=b.p&&b.p.right!=null?b.p.right*T-b.w:R.w-T-b.w;
  if(b.type==='train'&&window.METROX&&METROX.bossStep){METROX.bossStep(b,dt);return}
  if(b.type==='midnight'&&window.NYX&&NYX.bossStep){NYX.bossStep(b,dt);return}
  switch(b.state){
@@ -718,7 +720,7 @@ function render(){g.setTransform(dpr,0,0,dpr,0,0);
  R.chalk.forEach(function(q){GFX.chalk(g,q,t)});
  R.proj.forEach(function(q){if(q.car){GFX.drawCar(g,q,time);return}var fk=q.fade>0?Math.max(0,q.fade/(q.fadeMax||.28)):1,rr=q.r*(.5+.5*fk);g.save();g.globalAlpha=fk;GFX.glow(g,q.x,q.y,rr*3,q.col,.55);var sp=Math.hypot(q.vx,q.vy);if(sp>40){var tl=Math.min(34,sp*.09)/sp;g.strokeStyle=q.col;g.lineCap='round';g.lineWidth=rr*.9;g.globalAlpha=fk*.45;g.beginPath();g.moveTo(q.x,q.y);g.lineTo(q.x-q.vx*tl,q.y-q.vy*tl);g.stroke();g.globalAlpha=fk}g.fillStyle='#fff';g.beginPath();g.arc(q.x,q.y,rr*.55,0,6.283);g.fill();g.fillStyle=q.col;g.globalAlpha=.85*fk;g.beginPath();g.arc(q.x,q.y,rr,0,6.283);g.fill();g.restore()});
  if(fxOn('glow')){FXScene.pools(g,R,t,vx0,vx1,vy0,vy1,LIGHTS);FXScene.ground(g,R,P,t,vis)}
- STARX.zones(g,R.lowgs,t);if(R.boss&&!R.boss.dead)STARX.pulse(g,R.boss,t);
+ STARX.zones(g,R.lowgs,t);if(R.boss&&!R.boss.dead)STARX.pulse(g,R.boss,t);if(window.STARX&&STARX.seal)STARX.seal(g,R,t);
  R.scooters.forEach(function(s){if(!s.used&&vis(s))GFX.scooter(g,s.x+s.w/2,s.y+s.h,t,0,false)});
  if(window.DLCX)DLCX.drawWorld(g,t);if(P&&!(state==='dead'&&P.dead<1.2)){P.cx=P.x+P.w/2;P.cy=P.y+P.h;
   for(i=P.trail.length-1;i>=0;i--){var tr=P.trail[i];GFX.hero(g,{cx:tr.x,cy:tr.y,face:tr.f,vx:400,vy:0,ground:true,ride:tr.ride,roll:P.roll,anim:P.anim,state:'dash',atk:0},t,b.accent,tr.t*1.6)}
