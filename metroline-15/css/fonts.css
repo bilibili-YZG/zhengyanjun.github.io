@@ -1,0 +1,20 @@
+/* 字体（v1.3.5）
+   旁白：霞鹜文楷 LXGW WenKai（SIL OFL 1.1 开源），按游戏全部文本子集化 woff2（约425KB，2013字）。
+   彩蛋房：方正像素12 FZXS12（用户提供），按彩蛋房文本子集化 woff2（约7KB），仅第五章彩蛋房使用。
+   线上从 pvp.slpd.club/metroline-fonts/ 加载（连接器推不了二进制，同音效采样路线）；本地包回退 assets/fonts/。
+   子集外生僻字自动回退系统字体，不缺字。 */
+@font-face{font-family:"L15 Narr";src:url("https://pvp.slpd.club/metroline-fonts/lxgw-wenkai-sub.woff2") format("woff2"),url("../assets/fonts/lxgw-wenkai-sub.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"L15 Pixel";src:url("https://pvp.slpd.club/metroline-fonts/fz-pixel12-sub.woff2") format("woff2"),url("../assets/fonts/fz-pixel12-sub.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+:root{--font-narr:"L15 Narr","LXGW WenKai","Kaiti SC","STKaiti","KaiTi","Noto Serif SC",serif;--font-pixel:"L15 Pixel","FZXS12","方正像素12",monospace}
+/* 旁白/剧情/对话正文用文楷，UI 按钮 HUD 不动 */
+.story-box p,.dl-body p,#bnC{font-family:var(--font-narr)}
+.story-box p{letter-spacing:.04em}
+.dl-body p{letter-spacing:.03em}
+/* ===== 第五章彩蛋房 · Deltarune 致敬（仅 body.egg-room） ===== */
+body.egg-room .dialog{background:#000;border:4px solid #fff;border-radius:0;box-shadow:none;animation:none;padding:18px 22px;align-items:flex-start}
+body.egg-room #portrait{display:none}
+body.egg-room .dl-body b{display:none}
+body.egg-room .dl-body p{font-family:var(--font-pixel);font-size:24px;line-height:1.55;letter-spacing:1px;color:#fff;min-height:2.2em;-webkit-font-smoothing:none;text-shadow:none}
+body.egg-room .dl-more{font-family:var(--font-pixel);font-size:14px;color:#fff}
+body.egg-room #bnC{font-family:var(--font-pixel);font-size:22px;letter-spacing:1px;color:#fff;-webkit-font-smoothing:none}
+@media (max-width:640px){body.egg-room .dl-body p{font-size:19px}body.egg-room #bnC{font-size:18px}}
