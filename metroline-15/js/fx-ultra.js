@@ -29,7 +29,7 @@ function detect(){
 var U={selected:false,off:false,tier:2,
  get on(){return this.selected&&!this.off},
  TIER_NAMES:['流畅档','均衡档','旗舰档'],
- select:function(v){v=!!v;if(v&&!this.selected){this.off=false;this.tier=detect();if(window.ULTRAGL)ULTRAGL.reset()}this.selected=v;if(!v){parts.length=0;title=null;document.body.classList.remove('ultra')}else document.body.classList.toggle('ultra',!this.off)},
+ select:function(v){v=!!v;if(v&&!this.selected){this.off=false;this.tier=forced?detect():2;if(window.ULTRAGL)ULTRAGL.reset()}this.selected=v;if(!v){parts.length=0;title=null;document.body.classList.remove('ultra')}else document.body.classList.toggle('ultra',!this.off)},
  /* v1.3.2 用户定案：极致档是手动选的，帧率再低也不自动降档/关闭，全程满特效，卡由用户自己承担 */
  degrade:function(){return ''},
  maxPixels:function(){return this.on?[1.5e6,2.6e6,4.2e6][this.tier]:5.2e6},

@@ -998,7 +998,7 @@ else titleScreen();
 ['pointerup','touchend','click','keydown'].forEach(function(ev){document.addEventListener(ev,function(){AudioFX.init()},true)})}
 /* v1.2.41 帧率监测：游戏中连续 3 秒低于 42 帧，“自动”项降级（本次打开期间有效） */
 (function(){var last=0,n=0,sum=0,bad=0;
-function lower(){if(window.ULTRA&&ULTRA.on)return;var msg=window.ULTRA&&ULTRA.degrade();if(msg){resize();syncSettings();toast(msg,2800);return}
+function lower(){if(window.ULTRA&&ULTRA.selected)return;var msg=window.ULTRA&&ULTRA.degrade();if(msg){resize();syncSettings();toast(msg,2800);return}
  if(window.FX_LOW)return;window.FX_LOW=true;if(!FX_KEYS.some(function(k){return !/^(blur|lowhp|vibe)$/.test(k)&&(prefs.fx[k]||'auto')==='auto'}))return;applyPrefs();toast('画面卡顿，已自动降低特效')}
 function tick(t){var d=t-last;last=t;
  if(state==='play'&&!document.hidden&&d<1500){n++;sum+=d;if(sum>=1000){bad=n*1000/sum<42?bad+1:0;n=sum=0;if(bad>=3){bad=0;lower()}}}

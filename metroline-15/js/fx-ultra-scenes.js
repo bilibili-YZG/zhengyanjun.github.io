@@ -21,8 +21,9 @@ function gust(){return Math.pow(Math.max(0,Math.sin(t*.7)+.25*Math.sin(t*2.3)),3
 function pos(i,vx,vy,par){var z=.6+h(i+5)*.8;return [wrap(h(i)*(W+100)+t*vx*z-camX*sc*par*z,W+100)-50,wrap(h(i+1)*(H+100)+t*vy*z-camY*sc*par*.5,H+100)-50,z]}
 function motes(g,c,n,vx,vy,r,a,sway){add(g);for(var i=0;i<num(n);i++){var p=pos(i*7,vx,vy,.5);put(g,c,p[0]+Math.sin(t*(.6+h(i))+i)*(sway||12),p[1],r*p[2],r*p[2],a*(.55+.45*Math.sin(t*2+i*1.7)))}}
 function mist(g,c,n,speed,y,a){norm(g);for(var i=0;i<num(n);i++){var span=W+700,x=wrap(h(i+40)*span+t*speed*(.7+h(i))-camX*sc*(.2+.05*i),span)-350;put(g,c,x,H*(y+.09*h(i+2))+Math.sin(t*.5+i)*10,240+h(i+9)*160,34+h(i+4)*46,a)}}
+var BF={};function beamFill(g,c){var k=c+'|'+H;if(BF[k])return BF[k];var gr=g.createLinearGradient(0,0,0,H*.9);gr.addColorStop(0,'rgba('+c+',1)');gr.addColorStop(1,'rgba('+c+',0)');return BF[k]=gr}
 function beams(g,c,n,x0,dx,a,lean){add(g);for(var i=0;i<n;i++){var x=W*wrap(x0+i*dx-camX*sc*.00006,1.3)-W*.15+Math.sin(t*.23+i*2)*30,w=22+h(i+3)*50;
- var gr=g.createLinearGradient(0,0,0,H*.9);gr.addColorStop(0,'rgba('+c+',1)');gr.addColorStop(1,'rgba('+c+',0)');g.fillStyle=gr;g.globalAlpha=a*(.65+.35*Math.sin(t*.6+i*1.9));
+ g.fillStyle=beamFill(g,c);g.globalAlpha=a*(.65+.35*Math.sin(t*.6+i*1.9));
  g.beginPath();g.moveTo(x,0);g.lineTo(x+w,0);g.lineTo(x+w*2.4+lean*H,H*.9);g.lineTo(x+lean*H,H*.9);g.fill()}}
 function streaks(g,c,n,speed,len,a,yk){add(g);g.lineCap='round';for(var i=0;i<num(n);i++){var z=.5+h(i+8),x=W+len-wrap(h(i)*(W+len*3)+t*speed*z,W+len*3),y=h(i+2)*H*(yk||1)+Math.sin(t*2+i)*6;
  line(g,c,a*z*.6,z*1.6,x,y,x+len*z,y-len*z*.05);line(g,c,a*z,z*2.2,x,y,x+len*z*.2,y)}}
