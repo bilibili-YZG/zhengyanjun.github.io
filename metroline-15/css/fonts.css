@@ -10,5 +10,9 @@
 .story-box p,.dl-body p,#bnC{font-family:var(--font-narr)}
 .story-box p{letter-spacing:.04em}
 .dl-body p{letter-spacing:.03em}
-/* ===== 第五章彩蛋房：只换字体（方正像素12），对话框样式与打字音保持原样（v1.3.7 用户定案） ===== */
-body.egg-room .dl-body p,body.egg-room #bnC{font-family:var(--font-pixel);-webkit-font-smoothing:none}
+/* ===== 第五章彩蛋房：对话框原样 + 空头像 + 方正像素12（v1.3.8 用户定案） ===== */
+/* 头像位留空：彩蛋房说话者无头像，不画默认首字头像（布局占位保留） */
+body.egg-room #portrait{visibility:hidden}
+/* 像素字体：正文/名字/横幅都用；24px 为 12px 设计字号的整数倍，像素字形最清楚 */
+body.egg-room .dl-body p,body.egg-room .dl-body b,body.egg-room #bnC{font-family:var(--font-pixel);-webkit-font-smoothing:none;text-rendering:optimizeSpeed}
+body.egg-room .dl-body p{font-size:clamp(20px,4.5vw,24px);letter-spacing:.02em}
