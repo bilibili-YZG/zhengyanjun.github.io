@@ -45,7 +45,7 @@ function build(key,i){var id=key+i;if(cache[id])return cache[id];var c=document.
  /* 底部薄雾：把远层推远 */
  g.globalCompositeOperation='source-atop';var f=g.createLinearGradient(0,90,0,LH);f.addColorStop(0,'rgba(0,0,0,0)');f.addColorStop(1,i?'rgba(4,6,18,.45)':'rgba(200,215,255,.22)');g.fillStyle=f;g.fillRect(0,0,LW,LH);
  return cache[id]=c}
-var OWN={snow:1,forest:1,underground:1,lava:1,dawn:1};/* 主线五章原背景已有远景，不再叠加 */
+var OWN={snow:1,forest:1,underground:1,lava:1,dawn:1,icecave:1,lab:1,chaos:1,t_m1:1,t_m2:1,t_m3:1,t_m4:1};/* 这些场景的原背景已有远景，叠剪影会穿帮 */
 function draw(g){if(OWN[cur])return;var lv=(window.L15&&L15.curLv)||{};/* 蛋房用自己的红森林背景 */if(cur==='redforest'&&/一棵树/.test(lv.intro||''))return;if(!U.on||!S[cur]||(window.GFX&&GFX.fx.atmo===false))return;g.save();g.imageSmoothingEnabled=true;
  var k=Math.max(H*.62/LH,1),w=LW*k,hh=LH*k;
  for(var i=U.tier?0:1;i<2;i++){var par=i?.16:.06,x=-(((cx*sc*par+(i?w*.37:0))%w)+w)%w,y=H-hh*(i?.86:1)-H*(i?0:.08)-Math.max(-12,Math.min(12,cy*sc*par*.12));

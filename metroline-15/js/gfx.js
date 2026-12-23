@@ -121,7 +121,7 @@ function drawBg(g,key,W,H,camX,camY,sc,time){
 /* 时装系统：身体 6 套（3 男 3 女，含樱花蝴蝶结）+ 头贴图 2 张（郑脸 zyj.png / 胡脸 hq.png）。
    服装由 window.L15.FASHION 提供；未注入时用默认那套（原来的白衬衫红领结）。 */
 var FACES=[{id:'zyj',n:'郑脸',src:'assets/zyj.png'},{id:'hq',n:'胡脸',src:'assets/hq.png'}];
-var faceImgs=FACES.map(function(f){var im=new Image();im.onload=function(){im._ok=true};im.src=f.src;return im});
+var faceImgs=FACES.map(function(f){var im=new Image();im.onload=function(){im._ok=true};im.src=(window.FACE_DATA||{})[f.id]||f.src;return im});
 var faceImg=faceImgs[0]; /* 兼容旧引用：指向当前选中的那张 */
 var OUTFITS=[
  {id:'m1',n:'白衬衫',g:'男',top:'#f3f6f8',coat:'',pants:'#2a3a52',shoe:'#161c26',scarf:null,skirt:0,hair:'#2b2118',tie:'#d6363f',bag:'#8b5e3c',skin:'#ffd9b0',long:0},

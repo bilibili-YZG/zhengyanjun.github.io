@@ -81,7 +81,7 @@ function render(src,S){
  var w=src.width,h=src.height;if(w<2||h<2)return null;resize(w,h);
  var c=TIER[tier],th=S.theme,i,u;
  gl.disable(gl.BLEND);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
- bind(0,tex.scene);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGB,gl.UNSIGNED_BYTE,src);
+ bind(0,tex.scene);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);try{gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGB,gl.UNSIGNED_BYTE,src)}catch(e){dead=true;gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);return null}
  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
  bind(3,tex.occ);var o=S.occ;
  if(o){if(o.w!==occW||o.h!==occH){occW=o.w;occH=o.h;gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,o.w,o.h,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,o.data)}else gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,o.w,o.h,gl.LUMINANCE,gl.UNSIGNED_BYTE,o.data)}

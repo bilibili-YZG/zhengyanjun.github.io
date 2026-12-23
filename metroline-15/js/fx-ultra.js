@@ -198,7 +198,7 @@ function weather(g,layer){var W=F.W,H=F.H,t=F.t,list=WX[F.th.wx]||WX.snow,sc=F.s
     y=wrap(s.y*(H+120)+t*w[4]*z-F.camy*sc*par*z*.6,H+120)-60,r=w[5]*z*k;
    switch(kind){
    case'snow':put(g,soft,x,y,r*2,layer?.55+s.q*.4:.4+s.q*.3);break;
-   case'bokeh':if(kind){var near=F.P?Math.hypot(x-F.px,y-F.py):999;put(g,soft,x,y,r*1.9,(.1+.09*Math.sin(t*1.2+s.p))*clamp((near-60)/160,.2,1))}break;
+   case'bokeh':break; /* v1.3.14 用户嫌膈应：圆形光斑不再画 */
    case'dust':case'spore':put(g,soft,x,y,r*2.4,.22+.34*Math.abs(Math.sin(t*(.5+s.q)+s.p)));break;
    case'ember':var fl=.5+.5*Math.sin(t*(6+s.q*8)+s.p);put(g,soft,x+Math.sin(t*2+s.p)*9,y,r*3,(.4+.5*fl)*(layer?1:.65));if(layer)put(g,dot('#fff0c0',.5),x+Math.sin(t*2+s.p)*9,y,r*.7,fl);break;
    case'fly':x=wrap(s.x*W+Math.sin(t*.3*(1+s.q)+s.p)*70+Math.sin(t*1.1+s.p*3)*16-F.camx*sc*.5,W);y=H*(.28+s.y*.68)+Math.cos(t*.41*(1+s.z)+s.p)*40;var bl=Math.pow(Math.max(0,Math.sin(t*(.8+s.q)+s.p*5)),3);put(g,soft,x,y,r*6,.12+.55*bl);put(g,dot('#ffffff',.5),x,y,r*.9,.2+.8*bl);break;
@@ -347,8 +347,8 @@ function lights(R,LIGHTS,t){var L=[],m=F.m,vx0=-m.e/m.a,vy0=-m.f/m.d,vw=F.W*F.dp
  (R.fire||[]).concat(R.flames||[]).forEach(function(f){if(f.on===false||f.active===false)return;add_(f.x+f.w/2,f.y+f.h/2,Math.max(170,f.h*1.6),'#ff8a40',1.1,.8,2)});
  (R.lasers||[]).forEach(function(z){if(z.active)add_(z.x+z.w/2,z.y+z.h/2,160,'#ff4a6a',.9,.6)});
  (R.proj||[]).forEach(function(q){add_(q.x,q.y,100,q.col&&q.col.length===7?q.col:'#ffb060',.8,.5,1.5)});
- (R.shards||[]).concat(R.xblue||[]).forEach(function(o){if(!o.got)add_(o.x+16,o.y+16,105,o.kind==='yellowshard'?'#ffd84a':o.kind==='gift'?'#ff7a9a':'#5ac8ff',.42+.12*Math.sin(t*4+o.x),.7,.8)});
- (R.gems||[]).forEach(function(o){if(!o.gone)add_(o.x+o.w/2,o.y+o.h/2,95,'#7affd8',.65,.7)});
+ (R.shards||[]).concat(R.xblue||[]).forEach(function(o){if(!o.got)add_(o.x+16,o.y+16,105,o.kind==='yellowshard'?'#ffd84a':o.kind==='gift'?'#ff7a9a':'#5ac8ff',.2+.06*Math.sin(t*4+o.x),.7,.8)});
+ (R.gems||[]).forEach(function(o){if(!o.gone)add_(o.x+o.w/2,o.y+o.h/2,70,'#7affd8',.22,.7)});
  if(R.exit)add_(R.exit.x+R.exit.w/2,R.exit.y+R.exit.h/2,230,'#8affd8',.75+.12*Math.sin(t*2.4),.8,1.5);
  L.sort(function(a,b){return b[8]-a[8]});return L}
 /* 角色轮廓光：优先取附近最强的光，否则用场景主光 */

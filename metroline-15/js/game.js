@@ -864,7 +864,7 @@ function syncSettings(){$('setVolMusic').value=prefs.volMusic!=null?prefs.volMus
  prefs.ultra=ultra;FX_KEYS.forEach(function(k){if(k!=='lowhp'&&k!=='vibe')prefs.fx[k]=ultra?'auto':v});window.FX_LOW=false;savePrefs();resize();syncSettings();
  toast('画质预设：'+b.textContent+(ultra&&window.ULTRA?'（'+ULTRA.TIER_NAMES[ULTRA.tier]+'，手动极致不自动降档）':''),ultra?2600:1600)}});
 function syncUltra(){var U=window.ULTRA,el=$('ultraNow');qa('[data-preset]').forEach(function(b){var v=b.dataset.preset,sel=v==='ultra'?!!prefs.ultra:!prefs.ultra&&FX_KEYS.every(function(k){return k==='lowhp'||k==='vibe'||(prefs.fx[k]||'auto')===v});b.classList.toggle('sel',sel);b.setAttribute('aria-pressed',sel)});
- if(el)el.textContent=!prefs.ultra?'未开启':!U?'不可用':U.off?'帧率过低，本次已暂停（重新点「极致」可再试）':'已开启 · '+U.TIER_NAMES[U.tier]+(U.gpuActive?'':'（设备不支持 GPU 光影，使用简化版）')}
+ if(el)el.textContent=!prefs.ultra?'未开启':!U?'不可用':'已开启 · '+U.TIER_NAMES[U.tier]+(U.gpuActive?'':'（设备不支持 GPU 光影，使用简化版）')}
 FX_KEYS.forEach(function(k){qa('[name=fx_'+k+']').forEach(function(r){r.checked=r.value===(prefs.fx[k]||'auto')});$('fxNow_'+k).textContent=fxOn(k)?'开':'关'});syncUltra();$('modeNow').textContent=({split:'分开',cluster:'聚集',hidden:'隐藏'})[uiMode()]||''}
 /* 按钮 */
 function on(id,fn){var el=$(id);if(el)el.addEventListener('click',function(e){AudioFX.init();AudioFX.sfx('select');fn(e)})}
@@ -1007,13 +1007,7 @@ function boot(){if(TEST){var tl2=LS.get(L15.STORAGE.test);if(tl2&&tl2.level){sho
 else titleScreen();
 /* 浏览器只认 click / pointerup / touchend / keydown 为「有效操作」(pointerdown、touchstart 不算)，而且第一次可能还被拦，所以不再只试一次：每次操作都让音频重试，直到真的播起来 */
 ['pointerup','touchend','click','keydown'].forEach(function(ev){document.addEventListener(ev,function(){AudioFX.init()},true)})}
-/* v1.2.41 帧率监测：游戏中连续 3 秒低于 42 帧，“自动”项降级（本次打开期间有效） */
-(function(){var last=0,n=0,sum=0,bad=0;
-function lower(){if(window.ULTRA&&ULTRA.selected)return;var msg=window.ULTRA&&ULTRA.degrade();if(msg){resize();syncSettings();toast(msg,2800);return}
- if(window.FX_LOW)return;window.FX_LOW=true;if(!FX_KEYS.some(function(k){return !/^(blur|lowhp|vibe)$/.test(k)&&(prefs.fx[k]||'auto')==='auto'}))return;applyPrefs();toast('画面卡顿，已自动降低特效')}
-function tick(t){var d=t-last;last=t;
- if(state==='play'&&!document.hidden&&d<1500){n++;sum+=d;if(sum>=1000){bad=n*1000/sum<42?bad+1:0;n=sum=0;if(bad>=3){bad=0;lower()}}}
- requestAnimationFrame(tick)}requestAnimationFrame(tick)})();
+/* 画质只跟设置走：不按帧率自动降档、关特效。 */
 if(window.Assets&&Assets.ready)Assets.ready(boot);else boot();
 requestAnimationFrame(frame);
 function collectBlue(d){var gk=gkey();(got[gk]=got[gk]||{})[d.id]=1;totalBlue++;$('objective').textContent=objText();if(d.kind==='yellowshard')MM.yellowShard('dlc'+ci+'-'+li,d.id);else if(d.kind!=='gift'&&dlcId!=='star_rail')MM.blueShard('dlc'+ci+'-'+li,d.id);$('shardNum').textContent=totalBlue;AudioFX.sfx('shard');var yl=d.kind==='yellowshard',gf=d.kind==='gift';emit(d.x+16,d.y+16,gf?'#ff6a8a':yl?'#ffd84a':'#6db8ff',18,220);toast((gf?'🎁 礼物':'◆ '+(yl?'黄色水晶':'蓝色碎片'))+' +1（'+totalBlue+'）',1400)}
