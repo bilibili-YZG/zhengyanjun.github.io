@@ -98,7 +98,7 @@ var S={
  t_sr4:{tex:'rune',b:function(g){rings(g,'255,90,150',.5,.45,.35);glowAt(g,'255,70,130',.5,.45,.22,.14+.07*Math.pow(Math.abs(Math.sin(t*1.6)),4))},f:function(g){motes(g,'255,140,180',34,0,-7,2.6,.7,3);arcs(g,'170,120,255',.5,.45,3,.3,.15,.18)}}
 };
 function scene(){var k=String(key);if(S[k])return S[k];var b=(window.L15&&L15.BIOMES&&L15.BIOMES[k]||{}).base;return S[b]||S.snow}
-function layer(g,name){var f=scene()[name];if(!U.on||!f||!on('weather'))return;g.save();f(g);g.restore()}
+function layer(g,name){if(key==='redforest'&&/一棵树/.test(((window.L15&&L15.curLv)||{}).intro||'')&&name==='b')return;var f=scene()[name];if(!U.on||!f||!on('weather'))return;g.save();f(g);g.restore()}
 
 /* ---------- 地表纹理：每种 6 个变体，预渲染后贴在外露的地块上 ---------- */
 var TEX={};

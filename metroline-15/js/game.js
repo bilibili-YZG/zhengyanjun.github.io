@@ -660,9 +660,20 @@ function updateCamera(dt,snap){var p=P,look=p.face*vw*.08+p.vx*.12,tx=p.x+p.w/2-
 /* 分块惰性烘焙地块：只保留镜头附近的 512px 小块（原来整关一张超大画布，悖论关 9088×4352≈151MB，手机直接爆内存/卡死） */
 var CHK=512,CHK_MAX=30,chkTick=0;
 function bakeTiles(r){return {cv:{},n:0,cols:Math.max(1,Math.ceil(r.w/CHK)),rows:Math.max(1,Math.ceil(r.h/CHK))}}
+/* 蛋房专属林地地面：泥土、树根、碎石，表面铺苔藓与落叶（平滑、无描边） */
+function eggGround(x,tx,ty,top){var n=tx*131+ty*977,r=function(){var v=Math.sin(++n*12.9898)*43758.5453;return v-Math.floor(v)},px=tx*T,py=ty*T,i;
+ var e=function(c,a,b,rx,ry,rot){x.fillStyle=c;x.beginPath();x.ellipse(a,b,rx,ry,rot||0,0,6.283);x.fill()};
+ x.save();x.beginPath();x.rect(px,py,T+.5,T+.5);x.clip();x.fillStyle=top?'#3c1620':'#2c0e18';x.fillRect(px,py,T+1,T+1);
+ for(i=0;i<7;i++)e(i%2?'rgba(96,40,44,.45)':'rgba(20,4,12,.45)',px+r()*T,py+r()*T,3+r()*6,2+r()*4,r()*3);
+ for(i=0;i<2;i++)if(r()>.5){var sx=px+4+r()*24,sy=py+14+r()*12;e('#6a4048',sx,sy,2+r()*3,1.5+r()*2);e('#8c5a5c',sx-1,sy-1,1.2,.8)}
+ if(r()>.45){x.strokeStyle='#64282c';x.lineWidth=1.5+r()*2;x.lineCap='round';x.beginPath();x.moveTo(px,py+10+r()*18);x.bezierCurveTo(px+10,py+6+r()*24,px+22,py+6+r()*24,px+T,py+10+r()*18);x.stroke()}
+ if(top){x.fillStyle='#6e1e26';x.beginPath();x.moveTo(px,py);x.lineTo(px+T+1,py);x.lineTo(px+T+1,py+7);x.quadraticCurveTo(px+T*.7,py+13,px+T*.45,py+8);x.quadraticCurveTo(px+T*.2,py+4,px,py+8);x.fill();
+  for(i=0;i<11;i++)e(['#a82c34','#d2493c','#e8783f','#8a1e2e'][Math.floor(r()*4)],px+r()*T,py+1.5+r()*5,3+r()*2.5,1.3+r(),r()*3)}
+ x.restore()}
 function bakeChunk(r,ci,ri){var x0=ci*CHK,y0=ri*CHK,w=Math.min(CHK,r.w-x0),h=Math.min(CHK,r.h-y0),c=GFX.mk(w,h),x=c.getContext('2d'),set=GFX.tiles(r.biome),tx,ty,v,t1=Math.min(r.cw,Math.ceil((x0+w)/T)),u1=Math.min(r.ch,Math.ceil((y0+h)/T));
  x.translate(-x0,-y0);
  for(ty=Math.floor(y0/T);ty<u1;ty++)for(tx=Math.floor(x0/T);tx<t1;tx++){v=r.cells[ty][tx];if(!v||v===3)continue;
+  if(v===1&&r.biome==='redforest'&&/一棵树/.test((L15.curLv||{}).intro||'')){eggGround(x,tx,ty,!isSolid(cellAt(tx,ty-1)));continue}
   GFX.drawTile(x,set,v,tx,ty,{up:!isSolid(cellAt(tx,ty-1))&&cellAt(tx,ty-1)!==2,down:!isSolid(cellAt(tx,ty+1)),left:!isSolid(cellAt(tx-1,ty)),right:!isSolid(cellAt(tx+1,ty))})}
  return c}
 function drawTiles(r,vx0,vx1,vy0,vy1){var tc=r.tileCanvas,c0=Math.max(0,Math.floor(vx0/CHK)),c1=Math.min(tc.cols-1,Math.floor(vx1/CHK)),r0=Math.max(0,Math.floor(vy0/CHK)),r1=Math.min(tc.rows-1,Math.floor(vy1/CHK)),ci,ri,k,c;chkTick++;

@@ -20,5 +20,5 @@ var tr=U.terrain;U.terrain=function(g,r){var v=tr.apply(this,arguments);if(!U.on
  var e=r.exit;if(e&&!e.locked){var ex=e.x+(e.w||32)/2,ey=e.y+(e.h||32);halo(g,ex,ey-24,70,.28+.07*Math.sin(t*2));for(var k=0;k<10;k++){var u=(t*.45+k*.1)%1;g.globalAlpha=(1-u)*.8;g.fillStyle='#ffe9a8';g.fillRect(ex+Math.sin(k*2.4+t)*18,ey-u*76,2,6)}}
  g.restore();return v};
 var fr=U.front;U.front=function(g){var v=fr.apply(this,arguments);if(!U.on||!W||(window.GFX&&GFX.fx.atmo===false))return v;var L=layers();g.save();
- g.globalCompositeOperation='soft-light';g.globalAlpha=.5;g.drawImage(L.a,0,0,W,H);g.globalCompositeOperation='source-over';g.globalAlpha=.8;g.drawImage(L.v,0,0,W,H);g.restore();return v};
+ g.globalCompositeOperation='soft-light';g.globalAlpha=key==='redforest'&&/一棵树/.test(((window.L15&&L15.curLv)||{}).intro||'')?.15:.5;g.drawImage(L.a,0,0,W,H);g.globalCompositeOperation='source-over';g.globalAlpha=.8;g.drawImage(L.v,0,0,W,H);g.restore();return v};
 })();

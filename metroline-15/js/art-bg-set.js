@@ -64,12 +64,30 @@ function chaos(g,W,H,c,t,name,key,cy){box(g,lin(g,H,['#120a28','#2c1248','#4a1a3
   g.save();g.globalAlpha=L[2];g.translate(u,v);g.rotate(Math.sin(t*.25+i+j)*.2);tri(g,'#241634',-r,0,r,0,r*.15,r*1.1);box(g,C[n],-r,-7,r*2,8);
   if(n===0)tri(g,'#f4faff',-r*.5,-6,0,-r*.9,r*.5,-6);else if(n===1){box(g,'#2c4a34',-3,-28,6,22);oval(g,C[1],0,-34,18,15)}else if(n===2){tri(g,'#8fa4c8',-16,-6,-7,-34,2,-6);tri(g,'#aabddc',0,-6,10,-24,18,-6)}else if(n===3){oval(g,'rgba(255,150,60,.3)',0,-10,26);tri(g,'#ffb04a',-8,-6,0,-30,8,-6)}else{box(g,'#2b5866',-14,-30,28,24);box(g,'#8ff0e8',-9,-25,18,5)}
   g.restore()})})});motes(g,W,H,t,'220,150,255',20)}
-/* 彩蛋房：奇幻森林；树只保留关卡里那棵「红色的树」 */
-function egg(g,W,H,c,t){box(g,lin(g,H,['#1c0714','#48122a','#83243a','#b4503e']),0,0,W,H);
- var i;for(i=0;i<40;i++)oval(g,'rgba(255,255,255,'+(.3+.3*Math.sin(t+i*3))+')',h(i)*W,h(i+50)*H*.5,1.2);
- oval(g,'rgba(190,220,255,.2)',W*.8,H*.18,54);oval(g,'#eaf3ff',W*.8,H*.18,24);
- each(W,c*.1,180,function(x,i){var y=H*(.62+h(i)*.16),r=28+h(i+2)*34,col=h(i+4)>.5?'#e0586a':'#f08a4a';box(g,'#4a1c2c',x-5,y,10,H);g.fillStyle=col;g.beginPath();g.ellipse(x,y,r,r*.6,0,Math.PI,0);g.fill();oval(g,'rgba(255,255,255,.6)',x-r*.35,y-r*.3,r*.1);oval(g,'rgba(255,255,255,.45)',x+r*.25,y-r*.4,r*.07)});
- motes(g,W,H,t,'255,180,130',22)}
+/* 彩蛋房：茂密红森林（平滑矢量画风、无描边），三层视差；预渲染后平铺 */
+var RF=null;
+function redLayers(){if(RF)return RF;var n=0,r=function(){return h(++n*1.37)},PW=640,PH=360;
+ /* [树干色, 树冠三色, 棵数, 树干宽, 冠径, 视差] */
+ RF=[['#6e2434',['#7c2838','#963444','#ac4248'],34,8,34,.05],['#46101f',['#5a1224','#7e1a2c','#a02a32'],18,16,48,.12],['#2a0814',['#3a0a18','#5c1020','#86182a'],6,24,42,.24]].map(function(L,k){
+  var c=document.createElement('canvas');c.width=PW;c.height=PH;var g=c.getContext('2d');
+  function px(col,x,y,w,hh){g.fillStyle=col;for(var o=-PW;o<=PW;o+=PW){g.beginPath();g.roundRect(x+o,y,w,hh,Math.min(w,hh)/2);g.fill()}}
+  function blob(col,x,y,rad){g.fillStyle=col;for(var o=-PW;o<=PW;o+=PW){g.beginPath();g.ellipse(x+o,y,rad,rad*.7,0,0,TAU);g.fill()}}
+  function clump(x,y,rad){blob(L[1][0],x,y+8,rad);blob(L[1][1],x-4,y,rad*.8);blob(L[1][2],x-rad*.25,y-rad*.25,rad*.4);
+   for(var q=0;q<14;q++)blob(L[1][1+(q&1)],x+(r()-.5)*rad*2,y+(r()-.5)*rad*1.4,3+r()*3)}
+  for(var i=0;i<L[2];i++){var x=i*PW/L[2]+(r()-.5)*20,w=L[3]*(.7+r()*.6),top=70+r()*80+k*10;var sw=(r()-.5)*40;
+   [[L[0],1],[L[1][0],.3]].forEach(function(C,m){if(m&&!k)return;g.fillStyle=C[0];for(var o=-PW;o<=PW;o+=PW){var a=x+o,d=w*C[1]/2;g.beginPath();g.moveTo(a-w,PH);g.quadraticCurveTo(a-w*.45,PH-40,a-w*.4+sw*.3,PH-110);g.quadraticCurveTo(a+sw,(top+PH)/2,a-d*.7,top);g.lineTo(a-d*.7+w*.7*C[1],top);g.quadraticCurveTo(a+sw+d,(top+PH)/2,a-w*.4+sw*.3+d*2,PH-110);g.quadraticCurveTo(a+(m?0:w*.45),PH-40,a+(m?-w*.5:w),PH);g.fill()}});
+   for(var br=0;br<2;br++){var by=top+50+r()*110,dir=br?1:-1;g.strokeStyle=L[0];g.lineWidth=7;g.lineCap='round';for(var o=-PW;o<=PW;o+=PW){g.beginPath();g.moveTo(x+o,by+10);g.quadraticCurveTo(x+o+dir*30,by-4,x+o+dir*(w/2+46),by-46);g.stroke()}clump(x+dir*(w/2+46),by-48,L[4]*.38)}px(L[0],x-w,PH-30,w*2,30);
+   clump(x,top,L[4]*(.8+r()*.5));clump(x+(r()-.5)*50,top+28,L[4]*.6)}
+  /* 顶部垂下的树冠与底部灌木 */
+  for(i=0;i<PW/(L[4]*.8);i++){var bx=i*L[4]*.8;if(k!==1||r()>.3)clump(bx,r()*20-k*8,L[4]*(.5+r()*.35));clump(bx+20,PH-12+r()*14,L[4]*.55)}
+  return {c:c,p:L[5]}});return RF}
+function egg(g,W,H,c,t){box(g,lin(g,H,['#2a0712','#571225','#8c2a36','#b8503c']),0,0,W,H);
+ var k=Math.max(1,H/360),w=640*k,hh=360*k,i;g.imageSmoothingEnabled=true;
+ redLayers().forEach(function(L,n){var x=-(((c*L.p)%w)+w)%w;for(;x<W;x+=w)g.drawImage(L.c,Math.floor(x),Math.floor(H-hh),Math.ceil(w)+1,Math.ceil(hh));
+  if(n<2)box(g,n?'rgba(150,40,50,.14)':'rgba(220,100,80,.2)',0,0,W,H)});
+ /* 林间飘落的红叶 */
+ if(GFX.fx.weather!==false)for(i=0;i<34;i++){var x=((h(i)*W-t*(14+h(i+7)*20)-c*.2)%W+W)%W,y=(h(i+3)*H+t*(22+h(i+9)*26))%H;oval(g,i%3?'#e0483c':'#f08a4a',x+Math.sin(t*2+i)*8,y,3.5,Math.sin(t*3+i)>0?2.2:1.2)}
+ box(g,'rgba(30,2,10,.18)',0,0,W,H)}
 /* 雪镇跨年、星轨十五号：保留原背景，只叠气氛层 */
 function newyear(g,W,H,t,key){if(GFX.fx.weather===false)return;var i,j;
  if(key==='t_ny1'){for(i=0;i<3;i++){var p=(t*.28+i*.37)%1,x=W*(.2+.3*i),y=H*(.14+h(i+Math.floor(t*.28+i*.37))*.14),c=['255,200,110','255,130,170','140,220,255'][i];
