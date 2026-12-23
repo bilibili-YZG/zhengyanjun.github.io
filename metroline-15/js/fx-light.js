@@ -14,7 +14,7 @@ var cache={},slow=16,prev=0;
 function sprite(col){var c=cache[col];if(c)return c;var m=mk(),x=m[1];m[0].width=m[0].height=128;var gr=x.createRadialGradient(64,64,0,64,64,64);
  gr.addColorStop(0,'rgba('+col+',1)');gr.addColorStop(.45,'rgba('+col+',.5)');gr.addColorStop(1,'rgba('+col+',0)');x.fillStyle=gr;x.fillRect(0,0,128,128);return cache[col]=m[0]}
 function rgb(hex){var n=parseInt(hex.slice(1),16);return [n>>16&255,n>>8&255,n&255].join()}
-function apply(g,key,W,H){if(!S)return;if(!lm){var a=mk(),b=mk();lm=a[0];lc=a[1];bm=b[0];bc=b[1]}
+function apply(g,key,W,H){if(!S)return;if(window.ULTRA&&ULTRA.gpuActive){S=null;return}if(!lm){var a=mk(),b=mk();lm=a[0];lc=a[1];bm=b[0];bc=b[1]}
  var R=S.R,t=S.t,dpr=g.getTransform().a||1,w=Math.ceil(W/2),h=Math.ceil(H/2),L=function(x,y,r,c,a){light(W,H,dpr,x,y,r,c,a)};
  size(lm,w,h);lc.setTransform(.5,0,0,.5,0,0);lc.globalCompositeOperation='source-over';lc.fillStyle=ambient(key);lc.fillRect(0,0,W,H);
  lc.globalCompositeOperation='lighter';

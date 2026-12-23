@@ -10,3 +10,10 @@
 @keyframes q-in{from{opacity:0;transform:translateY(18px) scale(.95)}}
 @keyframes q-lost{0%,35%{color:#fff;text-shadow:0 0 14px #ff8aa0;transform:scale(1.35)}}
 @media (prefers-reduced-motion:reduce){.overlay,.overlay *,.hearts i{animation:none!important}}
+/* v1.3.0 画质预设与极致档 */
+.preset-seg button{padding:8px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:calc(13px*var(--ui));cursor:pointer}
+.preset-seg button.sel{border-color:var(--accent);background:rgba(127,227,230,.18)}
+.preset-seg .p-ultra{font-weight:900;color:#ffe9a8;border-color:rgba(255,214,110,.55)}
+.preset-seg .p-ultra.sel{color:#2a1a02;background:linear-gradient(110deg,#ffe9a8,#ffc75a 45%,#fff3cc 55%,#ffb84a);border-color:#ffe9a8;box-shadow:0 0 18px rgba(255,200,90,.55)}
+body.ultra .hud-title,body.ultra #hpRow,body.ultra #dashBar{box-shadow:0 4px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14)}
+body.ultra .banner h2{text-shadow:0 0 24px rgba(160,220,255,.75),0 3px 10px rgba(0,0,0,.6)}

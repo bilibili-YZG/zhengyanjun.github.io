@@ -80,7 +80,7 @@
       <button id="settingsBtn" class="btn">设置</button>
     </div>
     <div class="keys" id="keyHints"><span><kbd>A</kbd><kbd>D</kbd>/<kbd>←</kbd><kbd>→</kbd> 移动</span><span><kbd>空格</kbd>/<kbd>W</kbd> 跳（可二段跳）</span><span><kbd>J</kbd> 教鞭</span><span><kbd>L</kbd> 扔粉笔（远程）</span><span><kbd>K</kbd>/<kbd>Shift</kbd> 冲刺</span><span><kbd>↓</kbd>+<kbd>J</kbd> 空中俯冲</span><span><kbd>E</kbd> 互动 / 攀藤</span><span><kbd>Esc</kbd> 暂停</span><span>支持手柄 · 触屏</span></div>
-<div class="menu-foot"><a href="editor.html">🛠 关卡工坊</a><span style="color:var(--muted)">v1.2.49 <button id="changelogBtn" class="link-btn">更新日志</button></span></div>
+<div class="menu-foot"><a href="editor.html">🛠 关卡工坊</a><span style="color:var(--muted)">v1.3.0 <button id="changelogBtn" class="link-btn">更新日志</button></span></div>
   </div>
 </div>
 
@@ -175,8 +175,9 @@
     <label class="row"><span>右侧按钮大小</span><select id="set_padScale"><option value="1">默认</option><option value="0.9">较小</option><option value="0.8">最小</option></select></label>
     <label class="row"><span>右侧按钮高度</span><select id="set_padLift"><option value="0">默认</option><option value="40">抬高</option><option value="80">更高</option></select></label>
     <label class="row"><span>血量位置 <small class="muted">默认：触屏在顶部居中，其他在左上</small></span><select id="setHpPos"><option value="auto">默认</option><option value="tl">左上</option><option value="tc">顶部居中</option><option value="tr">右上</option><option value="bl">左下</option></select></label>
+    <div class="row col"><span>画质预设</span><div class="seg preset-seg"><button type="button" data-preset="off">流畅</button><button type="button" data-preset="auto">均衡</button><button type="button" data-preset="on">华丽</button><button type="button" data-preset="ultra" class="p-ultra">✦ 极致</button></div>
+      <small class="muted">极致：动态光影、体积光、泛光、天气与粒子、Boss 演出。需手动开启 · <b id="ultraNow">未开启</b></small></div>
     <details class="row col fold"><summary>画面特效 <small class="muted">自动＝默认开，卡顿时自动降低</small></summary>
-      <div class="row"><span>画质预设</span><div class="seg"><button type="button" data-preset="off">流畅</button><button type="button" data-preset="auto">均衡</button><button type="button" data-preset="on">华丽</button></div></div>
       <div class="row"><span>发光<small class="muted"> 当前：<b id="fxNow_glow"></b></small></span><div class="seg"><label><input type="radio" name="fx_glow" value="auto">自动</label><label><input type="radio" name="fx_glow" value="on">开</label><label><input type="radio" name="fx_glow" value="off">关</label></div></div>
       <div class="row"><span>天气粒子<small class="muted"> 当前：<b id="fxNow_weather"></b></small></span><div class="seg"><label><input type="radio" name="fx_weather" value="auto">自动</label><label><input type="radio" name="fx_weather" value="on">开</label><label><input type="radio" name="fx_weather" value="off">关</label></div></div>
       <div class="row"><span>暗角<small class="muted"> 当前：<b id="fxNow_vig"></b></small></span><div class="seg"><label><input type="radio" name="fx_vig" value="auto">自动</label><label><input type="radio" name="fx_vig" value="on">开</label><label><input type="radio" name="fx_vig" value="off">关</label></div></div>
@@ -346,6 +347,7 @@
 <script src="js/gfx5.js"></script>
 <script src="js/gfx6.js"></script>
 <script src="js/gfx7.js"></script>
+<script src="js/fx-ultra-hero.js"></script>
 <script src="js/fx-scene.js"></script>
 <script src="js/fx-motion.js"></script>
 <script src="js/dlc-star.js"></script>
@@ -374,6 +376,7 @@
 <script src="js/art-bg-hd.js"></script>
 <script src="js/art-bg-set.js"></script>
 <script src="js/art-polish.js"></script>
+<script src="js/fx-ultra-foes.js"></script>
 <script src="js/fx-juice.js"></script>
 <script src="js/fx-light.js"></script>
 <script src="js/fx-winter.js"></script>
@@ -381,6 +384,8 @@
 <script src="js/fx-quality.js"></script>
 <script src="js/fx-delicate.js"></script>
 <script src="js/fx-feel.js"></script>
+<script src="js/fx-ultra-gl.js"></script>
+<script src="js/fx-ultra.js"></script>
 <script src="js/changelog-data.js"></script>
 <script src="js/changelog.js"></script>
 <script src="js/game.js"></script>
