@@ -64,8 +64,8 @@ function arena(b,G,a,hp,label){b.o('checkpoint',a+2,G-2);b.o('heart',a+5,G-2);b.
 
 level('sr2',1,'01 · 对接舱','t_sr2',144,'关上气闸，别让空气把您带走',"舱壁上有个破口，空气正尖叫着往外冲。",function(b,G,k){
  k.npc('scientist',7,['科学家：破口！舱里气压高，外面是真空，空气会推着您往外走。','科学家：上游有应急开关。挥鞭打开它，舱门就会封住破口。']);
- k.cp(15);var s=b.o('switch',24,G-2);b.plats([[30,G-4,4],[40,G-4,4]]);var br=b.o('breach',20,G-12,{dir:1,speed:150},{w:34,h:12});b.link(s,br);shards(b,[[31,G-6],[42,G-6]]);
- k.cp(58);var s2=b.o('switch',92,G-7);b.plats([[86,G-4,4],[90,G-5,6]]);var br2=b.o('breach',62,G-12,{dir:-1,speed:130},{w:36,h:12});b.link(s2,br2);k.pit(74,4);shards(b,[[75,G-5],[93,G-9]]);
+ k.cp(15);var s=b.o('switch',24,G-1);b.plats([[30,G-4,4],[40,G-4,4]]);var br=b.o('breach',20,G-12,{dir:1,speed:150},{w:34,h:12});b.link(s,br);shards(b,[[31,G-6],[42,G-6]]);
+ k.cp(58);var s2=b.o('switch',92,G-6);b.plats([[86,G-4,4],[90,G-5,6]]);var br2=b.o('breach',62,G-12,{dir:-1,speed:130},{w:36,h:12});b.link(s2,br2);k.pit(74,4);shards(b,[[75,G-5],[93,G-9]]);
  k.cp(102,true);b.on('jelly',112,G-3,{});b.on('jelly',120,G-5,{});shards(b,[[114,G-4],[118,G-4]]);
  k.quiz(134,'Q#气闸破了，空气为什么往外冲？#舱内气压比舱外高#真空有一股神奇的吸力#空气自己想出去看看#1#气体从压强大的地方流向压强小的地方。#比较舱里和舱外的气压');
 });
@@ -97,7 +97,7 @@ level('sr3',1,'01 · 月海','t_sr3',168,'骑电瓶车飞跃陨石坑，避开�
 });
 level('sr3',2,'02 · 信号坟场','t_sr3',152,'转动反射镜，让光信号照进接收器',"几百万条没发出去的消息，像雪一样堆着。",function(b,G,k){
  k.npc('echo',7,['回声：“妈，我今天其实很累……”（未送达）','我：一条都不该删。','回声：库房门靠光信号打开。挥鞭可以转动镜子。']);
- function optic(x,door){b.o('emitter',x,G-2);b.o('mirror',x+8,G-2,{s:2});b.o('mirror',x+8,G-8,{s:2});var r=b.o('receiver',x+16,G-8);b.plats([[x+4,G-5,3],[x+10,G-5,3]]);var t=b.o('gate',door,G-4);b.fill(door,0,1,G-4,L15.CELL.brick);b.link(r,t)}
+ function optic(x,door){b.o('emitter',x,G-1);b.o('mirror',x+8,G-1,{s:2});b.o('mirror',x+8,G-7,{s:2});var r=b.o('receiver',x+16,G-7);b.plats([[x+4,G-5,3],[x+10,G-5,3]]);var t=b.o('gate',door,G-4);b.fill(door,0,1,G-4,L15.CELL.brick);b.link(r,t)}
  k.cp(14);optic(20,44);shards(b,[[25,G-7],[32,G-7]]);
  k.cp(48,true);b.on('prism',60,G,{range:6});b.on('prism',72,G,{range:6});shards(b,[[66,G-4]]);
  k.cp(80);optic(86,114);b.on('lurker',98,G,{});shards(b,[[91,G-7],[98,G-11]]);

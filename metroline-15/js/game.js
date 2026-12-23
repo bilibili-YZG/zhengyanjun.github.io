@@ -253,7 +253,7 @@ function makeEnemy(d){var k=d.kind,e={kind:k,id:d.id,x:d.x,y:d.y,w:d.w,h:d.h,hx:
 function makeBoss(d){var b={p:d.p,id:d.id,tex:d.p.tex,label:d.say||d.label||'Boss',type:d.p.boss||'lava',x:d.x,y:d.y,w:d.w,h:d.h,hx:d.x,hy:d.y,hp:d.p.hp||16,max:d.p.hp||16,state:'idle',timer:2,face:-1,flash:0,vx:0,dead:false,deadT:0,phase:0,atk:'',started:false};if(b.type==='paradox'&&window.DLCX)DLCX.initBoss(b,d);return b}
 /* ---------- 摆放自检：冰锥/蝙蝠要贴着天花板，地刺/碎石/炮台/火焰喷口要踩在地上，水晶/碎片/心不能嵌进地块里；
    关卡数据里偏了几格的，进关时自动挪到正确位置（所有战役、工坊发布的关卡都适用）。返回要移动的格数（正=向下，负=向上） ---------- */
-var FIX_HANG={icicle:1,bat:1},FIX_FLOOR={spikes:1,rubble:1,turret:1,flame:1},FIX_PICK={shard:1,blueshard:1,yellowshard:1,heart:1,dashgem:1},FIX_SUP={moving:1,lift:1,crumble:1,conveyor:1,gate:1,plate:1,switch:1,crate:1,spring:1};
+var FIX_HANG={icicle:1,bat:1},FIX_FLOOR={spikes:1,rubble:1,turret:1,flame:1,switch:1},FIX_PICK={shard:1,blueshard:1,yellowshard:1,heart:1,dashgem:1},FIX_SUP={moving:1,lift:1,crumble:1,conveyor:1,gate:1,plate:1,switch:1,crate:1,spring:1};
 function placeFix(o,lv){
  var W=lv.width,H=lv.height,k=o.kind,x,y,i;if(o.props&&o.props.noSnap)return 0;
  function sol(a,b){if(a<0||a>=W||b<0||b>=H)return false;var v=lv.cells[b]&&lv.cells[b][a];return v===1||v===3||v===4||v===5}
