@@ -10,7 +10,7 @@ function hash(n){var s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)
 function cold(k){return /^(snow|icecave|t_ny)/.test(String(k))}
 /* 天气：远中近三层 + 阵风摆动；近景大而虚，中景有亮芯 */
 function weather(g,w,list,W,H,cx,cy,sc,t){var gust=Math.sin(t*.37)*.6+Math.sin(t*.91)*.4,a=dot(w.c,.45),b=dot(w.c,.12),i;g.save();
- for(i=0;i<list.length;i++){var q=list[i],z=q.z,
+ for(i=0;i<list.length;i++){if(!w.leaf&&i%3===2)continue;var q=list[i],z=q.z,
   x=((q.x*W-cx*sc*z*.4+t*w.vx*z*sc+gust*26*z+Math.sin(t*(.7+z)+q.p)*9*z)%W+W)%W,
   y=((q.y*H-cy*sc*z*.3+t*w.vy*z*sc+Math.sin(t*1.3+q.p*2)*7)%H+H)%H,
   al=w.glow?.55+Math.sin(t*3+q.p)*.4:.42+z*.36,r=w.r*z*Math.max(1,sc*.8);
@@ -22,7 +22,7 @@ function weather(g,w,list,W,H,cx,cy,sc,t){var gust=Math.sin(t*.37)*.6+Math.sin(t
 function parts(g,list){g.save();for(var i=0;i<list.length;i++){var p=list[i],k=Math.max(0,p.life/p.max),r=p.r*Math.max(.3,k),v=Math.hypot(p.vx,p.vy),s=1+Math.min(1.6,v/220);
  g.save();g.translate(p.x,p.y);g.rotate(Math.atan2(p.vy,p.vx));put(g,dot(p.c,.45),0,0,r*2.6,k*.25);g.scale(s,1/Math.sqrt(s));put(g,dot(p.c,.55),0,0,r*1.35,k*1.5);g.restore()}g.restore()}
 var LAMP={lamppost:[.1,1],lamp:[.34,.7],lantern:[.34,.7],torch:[.36,1],partytree:[.2,.8],snowhouse:[.72,.5]};
-var ground=FXScene.ground;FXScene.ground=function(g,R,P,t,vis){ground.apply(this,arguments);
+var ground=FXScene.ground;FXScene.ground=function(g,R,P,t,vis){ground.apply(this,arguments);if(GFX.fx.sparkle===false)return;
  var now=performance.now()/1000,dt=Math.min(.05,now-last),i,j;last=now;
  var warm=dot('#ffc878',.15),spark=dot('#fff0c0',.5),ice=dot('#eaf6ff',.3),snowy=cold(R.biome);
  g.save();g.globalCompositeOperation='lighter';
@@ -43,7 +43,7 @@ var ground=FXScene.ground;FXScene.ground=function(g,R,P,t,vis){ground.apply(this
 /* 天光束：从主光方向斜射，缓慢明暗呼吸（仅室外） */
 var shaft;function beam(){if(shaft)return shaft;shaft=mk(64);var x=shaft.getContext('2d'),gr=x.createLinearGradient(0,0,64,0);gr.addColorStop(0,'rgba(210,228,255,0)');gr.addColorStop(.5,'rgba(210,228,255,1)');gr.addColorStop(1,'rgba(210,228,255,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);
  x.globalCompositeOperation='destination-in';gr=x.createLinearGradient(0,0,0,64);gr.addColorStop(0,'#000');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);return shaft}
-var grade=FXScene.grade;FXScene.grade=function(g,key,W,H){grade.apply(this,arguments);if(!/^(snow|forest|t_ny)/.test(key))return;var t=performance.now()/1000,i;
+var grade=FXScene.grade;FXScene.grade=function(g,key,W,H){grade.apply(this,arguments);if(GFX.fx.light===false||!/^(snow|forest|t_ny)/.test(key))return;var t=performance.now()/1000,i;
  g.save();g.globalCompositeOperation='lighter';for(i=0;i<4;i++){g.save();g.translate(W*(.04+i*.21)+Math.sin(t*.13+i*2)*30,-20);g.rotate(-.42);g.globalAlpha=.035+.025*Math.sin(t*(.4+i*.11)+i*1.7);g.drawImage(beam(),0,0,40+(i%3)*34,H*1.05);g.restore()}g.restore()};
 window.FXD={weather:weather,parts:parts,dot:dot};
 })();

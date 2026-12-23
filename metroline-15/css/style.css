@@ -51,8 +51,8 @@ button{cursor:pointer;border:0;background:none}
 .joy{position:absolute;left:calc(18px + var(--sa-l));bottom:calc(18px + var(--sa-b));width:var(--js);height:var(--js);pointer-events:auto;touch-action:none;display:grid;place-items:center;opacity:var(--ctlop,.7)}
 .joy-ring{width:86%;height:86%;border-radius:50%;background:radial-gradient(circle,rgba(30,58,78,.55),rgba(6,16,28,.6));border:2px solid rgba(170,230,245,.3);display:grid;place-items:center;box-shadow:inset 0 0 24px rgba(127,227,230,.15)}
 .joy-thumb{width:42%;height:42%;border-radius:50%;background:linear-gradient(145deg,#b3fff2,#6ab9ea);border:2px solid rgba(255,255,255,.7);box-shadow:0 6px 16px rgba(0,0,0,.4);pointer-events:none;transition:transform .05s}
-.joy-tip{position:absolute;bottom:-4px;font-size:calc(10px*var(--ctl));color:rgba(220,240,250,.55);white-space:nowrap;transform:translateY(100%)}
-.pad{position:absolute;right:calc(18px + var(--sa-r));bottom:calc(18px + var(--sa-b));width:var(--pw);height:var(--ph);pointer-events:none;opacity:var(--ctlop,.7)}
+.joy-tip{position:absolute;top:-6px;font-size:calc(11px*var(--ctl));color:#eaf6ff;text-shadow:0 1px 3px #000;background:rgba(10,20,35,.55);padding:1px 7px;border-radius:8px;white-space:nowrap;transform:translateY(-100%)}
+.pad{position:absolute;right:calc(18px + var(--sa-r));bottom:calc(18px + var(--sa-b));width:var(--pw);height:var(--ph);pointer-events:none;opacity:var(--ctlop,.7);transform:translateY(calc(-1 * var(--padlift,0px))) scale(var(--padscale,1));transform-origin:100% 100%}
 .controls.cluster .joy{left:calc(50% - var(--js) - var(--gap));bottom:calc(22px + var(--sa-b))}
 .controls.cluster .pad{right:auto;left:calc(50% + var(--gap));bottom:calc(22px + var(--sa-b))}
 .pad button{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;background:rgba(9,20,34,.62);border:2px solid rgba(170,230,245,.32);color:#e9fbff;font-weight:800;font-size:calc(14px*var(--ctl));box-shadow:0 8px 20px rgba(0,0,0,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:transform .06s,background .1s}

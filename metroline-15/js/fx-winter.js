@@ -7,16 +7,16 @@ function cold(k){return k==='snow'||String(k).indexOf('t_ny')===0}
 /* 寒风：三层雪、风线、贴地吹雪、边缘结霜 */
 function wind(g,W,H){var t=now(),a=gust(t),i,l,x,y;g.save();g.lineCap='round';
  var drift=t+.6*(t-Math.cos(t*.7)/.7);
- for(l=1;l<=3;l++){g.strokeStyle='rgba(232,244,255,'+(.12+l*.12)+')';g.lineWidth=l*.9;g.beginPath();
-  for(i=0;i<24;i++){var n=i+l*101;x=W+40-((h(n)*(W+80)+drift*l*95)%(W+80));y=(h(n+7)*H+t*l*30+Math.sin(t*2+n)*9)%H;
+ for(l=1;l<=3;l++){g.strokeStyle='rgba(232,244,255,'+(.08+l*.08)+')';g.lineWidth=l*.9;g.beginPath();
+  for(i=0;i<16;i++){var n=i+l*101;x=W+40-((h(n)*(W+80)+drift*l*95)%(W+80));y=(h(n+7)*H+t*l*30+Math.sin(t*2+n)*9)%H;
    g.moveTo(x,y);g.lineTo(x+1+a*l*9,y-a*l*1.6)}g.stroke()}
  if(a>.05){g.lineWidth=1.4;for(i=0;i<9;i++){x=W+200-((h(i)*W*2+drift*520)%(W+400));y=h(i+3)*H;
-  var gr=g.createLinearGradient(x,0,x+170,0);gr.addColorStop(0,'rgba(220,240,255,'+a*.55+')');gr.addColorStop(1,'rgba(220,240,255,0)');
+  var gr=g.createLinearGradient(x,0,x+170,0);gr.addColorStop(0,'rgba(220,240,255,'+a*.35+')');gr.addColorStop(1,'rgba(220,240,255,0)');
   g.strokeStyle=gr;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+80,y-14,x+170,y+3);g.stroke()}}
  var f=g.createLinearGradient(0,H*.78,0,H);f.addColorStop(0,'rgba(200,225,255,0)');f.addColorStop(1,'rgba(200,225,255,'+(.08+a*.16)+')');g.fillStyle=f;g.fillRect(0,H*.78,W,H*.22);
  var v=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.45,W/2,H/2,Math.max(W,H)*.72);v.addColorStop(0,'rgba(180,220,255,0)');v.addColorStop(1,'rgba(195,230,255,'+(.22+a*.2)+')');g.fillStyle=v;g.fillRect(0,0,W,H);
  g.restore()}
-var grade=FXScene.grade;FXScene.grade=function(g,key,W,H){grade(g,key,W,H);if(cold(key)&&GFX.fx.weather!==false)wind(g,W,H)};
+var grade=FXScene.grade;FXScene.grade=function(g,key,W,H){grade(g,key,W,H);if(cold(key)&&GFX.fx.weather!==false&&GFX.fx.wind!==false)wind(g,W,H)};
 /* 灯火随风摇曳 */
 var glow=GFX.glow;GFX.glow=function(g,x,y,r,c,a){var t=now(),f=1+.07*Math.sin(t*9+x)+.05*Math.sin(t*23+y)-gust(t)*.12;return glow.call(GFX,g,x,y,r*f,c,a*f)};
 /* 零点钟魔 */

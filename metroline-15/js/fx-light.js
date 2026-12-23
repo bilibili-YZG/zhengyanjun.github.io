@@ -37,5 +37,5 @@ function apply(g,key,W,H){if(!S)return;if(!lm){var a=mk(),b=mk();lm=a[0];lc=a[1]
  var bw=Math.ceil(W/8),bh=Math.ceil(H/8);size(bm,bw,bh);bc.globalCompositeOperation='copy';bc.drawImage(g.canvas,0,0,bw,bh);
  bc.globalCompositeOperation='multiply';bc.drawImage(bm,0,0);bc.drawImage(bm,0,0);
  g.imageSmoothingEnabled=true;g.globalAlpha=.36;g.drawImage(bm,0,0,W,H);g.restore();S=null}
-var grade=FXScene.grade;FXScene.grade=function(g,key,W,H){apply(g,key,W,H);grade.apply(this,arguments)};
+var grade=FXScene.grade;FXScene.grade=function(g,key,W,H){if(GFX.fx.light!==false)apply(g,key,W,H);grade.apply(this,arguments)};
 })();

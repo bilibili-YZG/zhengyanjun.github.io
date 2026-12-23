@@ -12,7 +12,7 @@ function blob(g,img,x,y,rx,ry,a){var o=g.globalAlpha;g.globalAlpha=o*Math.max(0,
 
 /* 爆点与照亮周围的闪光 */
 var booms=[],foes=[],info=new WeakMap(),px=0,last=0;
-function boom(x,y,big){if(booms.length<16)booms.push({x:x,y:y,l:.35,r:big?220:95})}
+function boom(x,y,big){if(booms.length<16&&(!window.GFX||GFX.fx.spark!==false))booms.push({x:x,y:y,l:.35,r:big?220:95})}
 function watch(name){var f=GFX[name];if(!f)return;GFX[name]=function(g,e){
  if(!e||typeof e!=='object')return f.apply(GFX,arguments);
  var s=info.get(e),big=name==='boss',hit=e.flash>0;

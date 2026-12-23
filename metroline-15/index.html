@@ -12,7 +12,9 @@
 <link rel="stylesheet" href="css/dlc-styles.css">
 <link rel="stylesheet" href="css/polish.css">
 </head>
-<body>
+<body data-l15>
+<div id="boot" style="position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;background:#0b1424;color:#dbeeff;font:14px sans-serif">加载中…<progress id="bootBar" max="100" value="0" style="width:60vw;max-width:320px"></progress></div>
+<script>(function(){var n=0;function f(e){if(e.target.tagName==='SCRIPT'){var t=document.scripts.length;bootBar.value=Math.max(bootBar.value,Math.min(99,++n/Math.max(t,130)*100))}}document.addEventListener('load',f,true);addEventListener('load',function(){document.removeEventListener('load',f,true);document.getElementById('boot').remove()})})()</script>
 <div id="app">
 <canvas id="game"></canvas>
 
@@ -78,7 +80,7 @@
       <button id="settingsBtn" class="btn">设置</button>
     </div>
     <div class="keys" id="keyHints"><span><kbd>A</kbd><kbd>D</kbd>/<kbd>←</kbd><kbd>→</kbd> 移动</span><span><kbd>空格</kbd>/<kbd>W</kbd> 跳（可二段跳）</span><span><kbd>J</kbd> 教鞭</span><span><kbd>L</kbd> 扔粉笔（远程）</span><span><kbd>K</kbd>/<kbd>Shift</kbd> 冲刺</span><span><kbd>↓</kbd>+<kbd>J</kbd> 空中俯冲</span><span><kbd>E</kbd> 互动 / 攀藤</span><span><kbd>Esc</kbd> 暂停</span><span>支持手柄 · 触屏</span></div>
-<div class="menu-foot"><a href="editor.html">🛠 关卡工坊</a><span style="color:var(--muted)">v1.2.39 <button id="changelogBtn" class="link-btn">更新日志</button></span></div>
+<div class="menu-foot"><a href="editor.html">🛠 关卡工坊</a><span style="color:var(--muted)">v1.2.49 <button id="changelogBtn" class="link-btn">更新日志</button></span></div>
   </div>
 </div>
 
@@ -169,14 +171,24 @@
     <label class="row"><span>声音</span><input id="setMute" type="checkbox" checked></label>
     <label class="row"><span>音乐音量 <b id="volMusicVal"></b></span><input id="setVolMusic" type="range" min="0" max="100" step="5"></label>
     <label class="row"><span>音效音量 <b id="volSfxVal"></b></span><input id="setVolSfx" type="range" min="0" max="100" step="5"></label>
+    <label class="row"><span>摇杆灵敏度 <small class="muted">左右移动</small></span><select id="setJoy"><option value="0.2">灵敏</option><option value="0.3">默认</option><option value="0.45">沉稳</option></select></label>
+    <label class="row"><span>右侧按钮大小</span><select id="set_padScale"><option value="1">默认</option><option value="0.9">较小</option><option value="0.8">最小</option></select></label>
+    <label class="row"><span>右侧按钮高度</span><select id="set_padLift"><option value="0">默认</option><option value="40">抬高</option><option value="80">更高</option></select></label>
     <label class="row"><span>血量位置 <small class="muted">默认：触屏在顶部居中，其他在左上</small></span><select id="setHpPos"><option value="auto">默认</option><option value="tl">左上</option><option value="tc">顶部居中</option><option value="tr">右上</option><option value="bl">左下</option></select></label>
-    <details class="row col fold"><summary>画面特效 <small class="muted">自动＝电脑开、触屏设备关 · 卡顿或加载失败就关掉</small></summary>
+    <details class="row col fold"><summary>画面特效 <small class="muted">自动＝默认开，卡顿时自动降低</small></summary>
+      <div class="row"><span>画质预设</span><div class="seg"><button type="button" data-preset="off">流畅</button><button type="button" data-preset="auto">均衡</button><button type="button" data-preset="on">华丽</button></div></div>
       <div class="row"><span>发光<small class="muted"> 当前：<b id="fxNow_glow"></b></small></span><div class="seg"><label><input type="radio" name="fx_glow" value="auto">自动</label><label><input type="radio" name="fx_glow" value="on">开</label><label><input type="radio" name="fx_glow" value="off">关</label></div></div>
       <div class="row"><span>天气粒子<small class="muted"> 当前：<b id="fxNow_weather"></b></small></span><div class="seg"><label><input type="radio" name="fx_weather" value="auto">自动</label><label><input type="radio" name="fx_weather" value="on">开</label><label><input type="radio" name="fx_weather" value="off">关</label></div></div>
       <div class="row"><span>暗角<small class="muted"> 当前：<b id="fxNow_vig"></b></small></span><div class="seg"><label><input type="radio" name="fx_vig" value="auto">自动</label><label><input type="radio" name="fx_vig" value="on">开</label><label><input type="radio" name="fx_vig" value="off">关</label></div></div>
       <div class="row"><span>界面模糊<small class="muted"> 当前：<b id="fxNow_blur"></b></small></span><div class="seg"><label><input type="radio" name="fx_blur" value="auto">自动</label><label><input type="radio" name="fx_blur" value="on">开</label><label><input type="radio" name="fx_blur" value="off">关</label></div></div>
       <div class="row"><span>地铁氛围<small class="muted"> 闪灯 / 黑暗 / 信号干扰 · 当前：<b id="fxNow_atmo"></b></small></span><div class="seg"><label><input type="radio" name="fx_atmo" value="auto">自动</label><label><input type="radio" name="fx_atmo" value="on">开</label><label><input type="radio" name="fx_atmo" value="off">关</label></div></div>
-    </details>
+          <div class="row"><span>光影与天光<small class="muted"> 当前：<b id="fxNow_light"></b></small></span><div class="seg"><label><input type="radio" name="fx_light" value="auto">自动</label><label><input type="radio" name="fx_light" value="on">开</label><label><input type="radio" name="fx_light" value="off">关</label></div></div>
+      <div class="row"><span>打击爆点<small class="muted"> 当前：<b id="fxNow_spark"></b></small></span><div class="seg"><label><input type="radio" name="fx_spark" value="auto">自动</label><label><input type="radio" name="fx_spark" value="on">开</label><label><input type="radio" name="fx_spark" value="off">关</label></div></div>
+      <div class="row"><span>寒风结霜<small class="muted"> 当前：<b id="fxNow_wind"></b></small></span><div class="seg"><label><input type="radio" name="fx_wind" value="auto">自动</label><label><input type="radio" name="fx_wind" value="on">开</label><label><input type="radio" name="fx_wind" value="off">关</label></div></div>
+      <div class="row"><span>灯火与雪沫<small class="muted"> 当前：<b id="fxNow_sparkle"></b></small></span><div class="seg"><label><input type="radio" name="fx_sparkle" value="auto">自动</label><label><input type="radio" name="fx_sparkle" value="on">开</label><label><input type="radio" name="fx_sparkle" value="off">关</label></div></div>
+      <div class="row"><span>残血红边<small class="muted"> 当前：<b id="fxNow_lowhp"></b></small></span><div class="seg"><label><input type="radio" name="fx_lowhp" value="auto">自动</label><label><input type="radio" name="fx_lowhp" value="on">开</label><label><input type="radio" name="fx_lowhp" value="off">关</label></div></div>
+      <div class="row"><span>触屏震动<small class="muted"> 当前：<b id="fxNow_vibe"></b></small></span><div class="seg"><label><input type="radio" name="fx_vibe" value="auto">自动</label><label><input type="radio" name="fx_vibe" value="on">开</label><label><input type="radio" name="fx_vibe" value="off">关</label></div></div>
+</details>
     <button id="fullBtn" class="btn full">全屏 / 退出全屏</button>
     <h3 class="set-h">触屏操作</h3>
     <div class="row col"><span>触屏按钮布局 <small class="muted">当前：<b id="modeNow"></b></small></span>
@@ -368,6 +380,7 @@
 <script src="js/art-things-hd.js"></script>
 <script src="js/fx-quality.js"></script>
 <script src="js/fx-delicate.js"></script>
+<script src="js/fx-feel.js"></script>
 <script src="js/changelog-data.js"></script>
 <script src="js/changelog.js"></script>
 <script src="js/game.js"></script>

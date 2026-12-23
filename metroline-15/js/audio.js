@@ -147,15 +147,65 @@ var TRACKS={
  lava:{bpm:152,prog:[[45,'m'],[41,'M'],[43,'M'],[40,'M']],pad:'sawtooth',bass:'1.1.1.1.1.1.1.1.',arp:{p:.5,oct:3,type:'square',len:.2},hat:'x.x.x.x.x.x.x.x.',kick:'x...x...x...x...',snare:'....x.......x...',scale:[0,3,5,7,10]},
  boss:{bpm:150,prog:[[48,'m'],[44,'M'],[46,'M'],[43,'M']],pad:'sawtooth',bass:'1.11.1.11.11.1.1',arp:{p:.6,oct:3,type:'sawtooth',len:.18},hat:'xxxxxxxxxxxxxxxx',kick:'x..x..x.x..x..x.',snare:'....x.......x..x',scale:[0,1,3,5,7,8]}
 };
+/* v1.2.45 按场景区分：lead 主旋律音色，mel 十六格旋律（-1 休止），fx 场景声 */
+(function(){
+function T(k,base,o){TRACKS[k]=Object.assign({},TRACKS[base],o)}
+T('snow','snow',{fx:'bell',lead:'sine'});
+T('forest','forest',{fx:'bird',lead:'triangle'});
+T('underground','underground',{fx:'drip',lead:'sine',mel:[0,-1,-1,-1,2,-1,1,-1,0,-1,-1,-1,3,-1,-1,-1]});
+T('lava','lava',{fx:'ember',lead:'square',mel:[0,0,-1,3,-1,2,0,-1,4,4,-1,3,2,-1,1,0]});
+T('icecave','snow',{bpm:88,prog:[[52,'m'],[48,'M'],[45,'m'],[47,'m']],pad:'sine',bass:'1...............',fx:'drip',lead:'sine',mel:[4,-1,-1,3,-1,-1,2,-1,4,-1,-1,-1,1,-1,-1,-1]});
+T('lab','underground',{bpm:124,prog:[[45,'m'],[45,'m'],[46,'M'],[44,'M']],pad:'triangle',bass:'1..1..1..1..1.1.',fx:'blip',lead:'square',scale:[0,1,3,6,7]});
+T('station','snow',{bpm:92,pad:'sine',fx:'rail',lead:'triangle'});
+T('metro','forest',{bpm:128,pad:'triangle',bass:'1.1.1.1.1.1.1.1.',kick:'x.......x.......',fx:'rail',lead:'triangle'});
+T('night','snow',{bpm:80,prog:[[53,'M'],[52,'m'],[50,'m'],[48,'M']],pad:'sine',bass:'1.......1.......',lead:'sine',hat:'....x.......x...'});
+T('dawn','forest',{bpm:84,prog:[[48,'M'],[43,'M'],[45,'m'],[41,'M']],hat:'',fx:'bird',lead:'sine'});
+T('redforest','forest',{bpm:100,prog:[[45,'m'],[44,'M'],[41,'M'],[40,'m']],pad:'sawtooth',scale:[0,1,3,7,8],lead:'triangle'});
+T('chaos','boss',{bpm:136,prog:[[42,'m'],[48,'M'],[41,'m'],[47,'M']],fx:'blip',lead:'sawtooth',scale:[0,1,4,6,7,10]});
+/* DLC 专属场景 */
+T('t_m1','metro',{bpm:112,prog:[[50,'M'],[47,'m'],[43,'M'],[45,'M']],kick:'',lead:'triangle'});
+T('t_m2','metro',{bpm:104,prog:[[45,'m'],[41,'M'],[48,'M'],[43,'M']],pad:'sine',lead:'sine',hat:'..x...x...x...x.'});
+T('t_m3','metro',{bpm:132,prog:[[40,'m'],[40,'m'],[41,'M'],[38,'m']],pad:'sawtooth',scale:[0,1,3,5,7],lead:'square'});
+T('t_m4','metro',{bpm:96,prog:[[48,'M'],[43,'M'],[41,'M'],[43,'M']],kick:'',hat:'',lead:'sine',fx:'bird'});
+T('t_ny1','snow',{bpm:112,prog:[[48,'M'],[41,'M'],[43,'M'],[48,'M']],hat:'x...x...x...x...',lead:'triangle',scale:[0,2,4,7,9],mel:[2,-1,2,-1,2,-1,-1,-1,2,4,0,1,2,-1,-1,-1]});
+T('t_ny2','snow',{bpm:96,prog:[[45,'m'],[41,'M'],[38,'m'],[40,'M']],bass:'1...1...1...1...',hat:'x...x...x...x...',lead:'sine',mel:[4,-1,2,-1,3,-1,0,-1,0,-1,3,-1,4,-1,2,-1]});
+T('t_sr1','lab',{bpm:108,scale:[0,2,4,7,9],prog:[[48,'M'],[50,'M'],[45,'m'],[43,'M']],lead:'triangle'});
+T('t_sr2','lab',{bpm:100,prog:[[47,'m'],[43,'M'],[50,'M'],[45,'M']],pad:'sine',kick:'',hat:'',lead:'sine'});
+T('t_sr3','lab',{bpm:84,prog:[[40,'m'],[47,'m'],[36,'M'],[38,'M']],pad:'sine',bass:'1...............',kick:'',hat:'',lead:'sine',mel:[0,-1,-1,-1,4,-1,-1,-1,3,-1,-1,-1,-1,-1,-1,-1]});
+T('t_sr4','chaos',{bpm:144,bass:'1.11.1.11.1.11.1',kick:'x...x...x...x...',lead:'square'});
+T('t_ruin','dawn',{bpm:76,prog:[[45,'m'],[41,'M'],[48,'M'],[40,'m']],pad:'triangle',fx:'ember',scale:[0,2,3,7,8]});
+})();
+/* 场景环境声：按拍子稀疏触发 */
+function sceneFx(k,s,bar,t){switch(k){
+ case'bell':if(s%4===2)noise(t,.09,.035,'highpass',7000,9000,1,musicBus);break;
+ case'bird':if(bar%2===1&&(s===6||s===8))osc('sine',2100,2900,t,.09,.03,musicBus,.01);break;
+ case'drip':if(s===(bar*5+3)%16)osc('sine',1500,620,t,.16,.06,musicBus,.003);break;
+ case'ember':if(Math.random()<.18)noise(t,.03,.05,'bandpass',1800,900,3,musicBus);break;
+ case'blip':if(s%8===5)osc('square',1760,0,t,.05,.018,musicBus,.002);break;
+ case'rail':if(s%8===0||s%8===1)noise(t,.06,.09,'lowpass',700,200,1,musicBus);break;
+}}
 TRACKS.station=TRACKS.snow;TRACKS.night=TRACKS.snow;
 function mtof(m){return 440*Math.pow(2,(m-69)/12)}
 function rnd(seed){var s=seed*9301+49297;s=(s*233280+11)%233280;return (Math.abs(s)%1000)/1000}
+var echoIn=null,echoDl=null;
+/* 回声：跟随节拍的反馈延迟，给合成曲加空间感 */
+function echo(spb){if(!echoIn){echoIn=ctx.createGain();echoDl=ctx.createDelay(2);var fb=ctx.createGain(),lp=ctx.createBiquadFilter(),wet=ctx.createGain();
+  fb.gain.value=.34;lp.type='lowpass';lp.frequency.value=2200;wet.gain.value=.5;echoIn.connect(echoDl);echoDl.connect(lp);lp.connect(fb);fb.connect(echoDl);lp.connect(wet);wet.connect(musicBus)}
+ echoDl.delayTime.value=Math.min(1.9,spb*3);return echoIn}
 function sched(){
  if(!tr||!ctx)return;var spb=60/tr.bpm/4;
  while(nextT<ctx.currentTime+.25){
   var s=stepN%16,bar=Math.floor(stepN/16),ch=tr.prog[bar%4],rootM=ch[0],tri=ch[1]==='m'?[0,3,7]:[0,4,7],t=nextT;
-  if(s===0){tri.forEach(function(iv,i){var o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();o.type=tr.pad;o.frequency.value=mtof(rootM+12+iv);f.type='lowpass';f.frequency.value=tr.pad==='sawtooth'?700:1800;
-   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(tr.pad==='sawtooth'?.035:.06,t+.5);g.gain.linearRampToValueAtTime(.0001,t+spb*16);o.connect(f);f.connect(g);g.connect(musicBus);o.start(t);o.stop(t+spb*16+.1)})}
+  if(s===0){var saw=tr.pad==='sawtooth';tri.concat(bar%4===3?[14]:[]).forEach(function(iv,i){[-6,6].forEach(function(dt){
+   var o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter(),end=t+spb*16;o.type=tr.pad;o.frequency.value=mtof(rootM+12+iv);o.detune.value=dt+(i-1)*2;
+   f.type='lowpass';f.frequency.setValueAtTime(saw?420:900,t);f.frequency.linearRampToValueAtTime(saw?900:2000,t+spb*8);f.frequency.linearRampToValueAtTime(saw?500:1100,end);
+   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(saw?.016:.028,t+.6);g.gain.setValueAtTime(saw?.016:.028,end-.3);g.gain.linearRampToValueAtTime(.0001,end+.5);
+   o.connect(f);f.connect(g);var out=g;if(ctx.createStereoPanner){var p=ctx.createStereoPanner();p.pan.value=dt<0?-.5:.5;g.connect(p);out=p}out.connect(musicBus);if(i===2)out.connect(echo(spb));o.start(t);o.stop(end+.6)})})}
+  /* 主旋律：每 8 小节的后 4 小节进入，两小节一句，句尾落回根音 */
+  if(bar%8>=4&&s%2===0){var mo=(tr.mel||[0,-1,2,-1,3,2,-1,1,4,-1,3,-1,2,-1,0,-1])[(bar%2)*8+s/2];
+   if(mo>=0){var note=tr.prog[0][0]+24+tr.scale[mo%tr.scale.length],fq=mtof(note);osc(tr.lead||'triangle',fq,0,t,spb*2.6,.07,musicBus,.02);osc('sine',fq*2,0,t,spb*1.5,.018,echo(spb),.01)}}
+  if(bar%8===7&&s>=12&&(tr.kick||tr.snare))noise(t,.08,.04+(s-12)*.025,'bandpass',1400,700,1,musicBus);
+  if(tr.fx)sceneFx(tr.fx,s,bar,t);
   if(tr.bass.charAt(s)==='1'){osc(tr.pad==='sine'?'triangle':'sawtooth',mtof(rootM-12+(s%8===6?7:0)),0,t,spb*1.7,.16,musicBus,.01)}
   if(tr.kick.charAt(s)==='x'){osc('sine',150,42,t,.2,.5,musicBus,.002)}
   if(tr.snare.charAt(s)==='x'){noise(t,.14,.22,'bandpass',1800,900,.8,musicBus)}
