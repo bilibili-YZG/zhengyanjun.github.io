@@ -1,4 +1,4 @@
-《十五号线大冒险》音效素材来源（v1.2.33）
+《十五号线大冒险》音效素材来源（v1.2.33，v1.3.2 增补）
 全部为 CC0（Creative Commons Zero，公共领域）素材，可自由使用、修改、商用，无需署名；此处致谢记录出处。
 
 一、Kenney（kenney.nl）CC0 音效包
@@ -26,4 +26,9 @@
 - 弹簧 boing：magnuswaker「Boing 2」#540790
 - 纸张 paper：Spaghetto87「paper_rustling_03」#731484
 - 风铃 chime：lukabea「Chimes Sparkle」#660493
+- 对话 talk：ValentinPetiteau「Finger - slide - wood - tap 2」#567863（指尖敲木梁，CC0）
+- 宝石 shard：cabled_mess「20180325_Wine glass」#566925（酒杯单音，CC0）
+- 重生点 check：s-light「singing bowl - single strike 4」#415137（颂钵，CC0）
+- 成就 win：olver「HARP GLISSANDO UP」#505063（竖琴滑奏，CC0）+ 上条颂钵垫底分层
+- 跳跃 jump/djump：brandondelehoy「Jacket/Cloth Rustle 1」#494791（衣料摩擦，CC0）
 许可：CC0 1.0（每条均在 Freesound 页面核实为 Creative Commons 0）

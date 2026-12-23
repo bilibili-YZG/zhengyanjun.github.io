@@ -10,11 +10,11 @@ var X={
  yellowshard:function(g,o,t){if(o.got)return;var x=o.x,y=o.y,w=o.w,h=o.h,pu=1+Math.sin(t*4+x)*.12;
   g.translate(x+w/2,y+h/2+Math.sin(t*2.3+x*.1)*3);g.scale(Math.abs(Math.cos(t*1.6+x))*.55+.45,1);g.scale(pu,pu);
   g.fillStyle='#fff3b0';poly(g,[0,-13,9,0,0,13,-9,0]);g.fill();g.fillStyle='#ffd23f';poly(g,[0,-13,9,0,0,2]);g.fill();g.fillStyle='#e0a010';poly(g,[0,13,-9,0,0,2]);g.fill();
-  glow(g,0,0,40,'#ffd84a',.75);g.globalAlpha=.7;g.strokeStyle='#fff';g.lineWidth=1.5;var s=8+Math.sin(t*6)*3;g.beginPath();g.moveTo(-s,0);g.lineTo(s,0);g.moveTo(0,-s);g.lineTo(0,s);g.stroke()},
+  glow(g,0,0,30,'#ffd84a',.3);g.globalAlpha=.7;g.strokeStyle='#fff';g.lineWidth=1.5;var s=8+Math.sin(t*6)*3;g.beginPath();g.moveTo(-s,0);g.lineTo(s,0);g.moveTo(0,-s);g.lineTo(0,s);g.stroke()},
  blueshard:function(g,o,t){if(o.got)return;var x=o.x,y=o.y,w=o.w,h=o.h,pu=1+Math.sin(t*4+x)*.12;
   g.translate(x+w/2,y+h/2+Math.sin(t*2.3+x*.1)*3);g.scale(Math.abs(Math.cos(t*1.6+x))*.55+.45,1);g.scale(pu,pu);
   g.fillStyle='#d6ecff';poly(g,[0,-13,9,0,0,13,-9,0]);g.fill();g.fillStyle='#4f9dff';poly(g,[0,-13,9,0,0,2]);g.fill();g.fillStyle='#2a6fd6';poly(g,[0,13,-9,0,0,2]);g.fill();
-  glow(g,0,0,40,'#6db8ff',.75);g.globalAlpha=.7;g.strokeStyle='#fff';g.lineWidth=1.5;var s=8+Math.sin(t*6)*3;g.beginPath();g.moveTo(-s,0);g.lineTo(s,0);g.moveTo(0,-s);g.lineTo(0,s);g.stroke()},
+  glow(g,0,0,30,'#6db8ff',.3);g.globalAlpha=.7;g.strokeStyle='#fff';g.lineWidth=1.5;var s=8+Math.sin(t*6)*3;g.beginPath();g.moveTo(-s,0);g.lineTo(s,0);g.moveTo(0,-s);g.lineTo(0,s);g.stroke()},
  /* 电磁场：磁场区域，⊗ 表示磁感线垂直纸面向里；进入后受电磁阻尼 */
  emfield:function(g,o,t){var x=o.x,y=o.y,w=o.w,h=o.h;g.fillStyle='#4aa8ff';g.globalAlpha=.1+Math.sin(t*3)*.03;g.fillRect(x,y,w,h);
   g.globalAlpha=.55;g.strokeStyle='#7dcfff';g.lineWidth=2;g.setLineDash([6,6]);g.strokeRect(x+1,y+1,w-2,h-2);g.setLineDash([]);

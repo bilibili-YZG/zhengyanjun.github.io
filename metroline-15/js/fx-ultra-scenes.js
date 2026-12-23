@@ -41,10 +41,31 @@ function sweep(g,c,period,dur,a,w){var u=wrap(t,period)/dur;if(u>1)return;add(g)
 function fireworks(g){add(g);var cols=['255,200,100','255,120,160','140,220,255'];for(var k=0;k<2+U.tier;k++){var P=3.4+k*.9,c=Math.floor((t+k*1.3)/P),u=wrap(t+k*1.3,P)/1.6;if(u>1)continue;
  var x=W*(.1+.8*h(c*3+k)),y=H*(.1+.25*h(c+k*7)),col=cols[(c+k)%3];for(var i=0;i<num(30);i++){var an=i/num(30)*TAU,d=(1-Math.pow(1-u,3))*(50+50*h(i+c));put(g,col,x+Math.cos(an)*d,y+Math.sin(an)*d+u*u*30,3.5,3.5,(1-u)*.9)}}}
 
+/* 暴风雪真粒子：每颗雪独立速度/大小/透明度/相位，阵风只调制风速不整层平移；
+   近层大而快带短拖尾，远层小而慢。粒子数随性能档 num() 缩放，上限 190。 */
+var bliz=[],blizT=0;
+function blizzard(g,a){
+ var dt=Math.min(.05,Math.max(0,t-blizT));blizT=t;
+ var want=num(190);
+ while(bliz.length<want){var z=.35+Math.pow(Math.random(),1.4)*1.25;
+  bliz.push({x:Math.random()*(W+80)-40,y:Math.random()*(H+40)-20,z:z,ph:Math.random()*TAU,sw:.6+Math.random()*1.8,tw:.5+Math.random()})}
+ if(bliz.length>want)bliz.length=want;
+ var wind=.45+a*1.15;norm(g);g.lineCap='round';
+ for(var i=0;i<bliz.length;i++){var q=bliz[i];
+  var vx=-(55+300*q.z)*wind*(0.82+.36*Math.sin(t*q.sw+q.ph));
+  var vy=(26+95*q.z)*(0.8+.4*Math.sin(t*q.sw*.7+q.ph*2))-(a*36*q.z);
+  q.x+=(vx+Math.sin(t*2.1+q.ph)*26*q.z)*dt;q.y+=vy*dt;
+  if(q.x<-30){q.x=W+20+Math.random()*40;q.y=Math.random()*H}
+  if(q.y>H+24){q.y=-16;q.x=Math.random()*(W+120)}
+  if(q.y<-30){q.y=H+14;q.x=Math.random()*(W+120)}
+  var r=.7+2.3*q.z,al=(.14+.42*q.z)*q.tw*(0.75+.45*a);
+  if(q.z>.95){var tl=Math.min(26,-vx*.035);line(g,'235,246,255',al*.75,r*.85,q.x,q.y,q.x+tl,q.y-vy*.02)}
+  else put(g,'238,248,255',q.x,q.y,r*1.9,r*1.9,al)}
+}
 /* ---------- 各场景配方：b 远景层（角色之后），f 前景层 ---------- */
 var S={
- snow:{tex:'snow',b:function(g){beams(g,'255,226,180',3,.12,.3,.055,.25);mist(g,'214,232,250',7,-26,.62,.2)},
-  f:function(g){var a=gust();mist(g,'232,243,255',6,-90-a*220,.84,.13+a*.16);streaks(g,'232,245,255',46,420+a*520,46+a*70,.12+a*.5);crystals(g,'225,245,255',26,-36,22,3.2)}},
+ snow:{tex:'snow',b:function(g){beams(g,'255,226,180',3,.12,.3,.055,.25);mist(g,'214,232,250',4,-16,.62,.09)},
+  f:function(g){var a=gust();blizzard(g,a);crystals(g,'225,245,255',16,-36,22,3.2)}},
  t_ny1:{tex:'snow',b:function(g){fireworks(g);mist(g,'150,165,225',5,-20,.7,.18)},f:function(g){motes(g,'255,196,110',26,-12,18,5,.5);crystals(g,'220,230,255',18,-30,34,2.8);flakes(g,'235,70,80',12,-30,46,3.4,.85)}},
  t_ny2:{tex:'snow',b:function(g){fireworks(g);for(var i=0;i<3;i++)beams(g,'255,210,110',1,.5,0,.07,Math.sin(t*.3+i*2.1)*.6);arcs(g,'255,214,120',.5,.2,3,.1,.25,.22)},
   f:function(g){motes(g,'255,214,110',44,6,-26,3.6,.75);flakes(g,'255,205,90',20,-16,40,2.8,.8)}},

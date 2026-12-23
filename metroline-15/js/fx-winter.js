@@ -4,15 +4,27 @@ var TAU=Math.PI*2,now=function(){return performance.now()/1000};
 function h(n){var s=Math.sin(n*91.7)*43758.5453;return s-Math.floor(s)}
 function gust(t){return Math.pow(Math.max(0,Math.sin(t*.7)+.25*Math.sin(t*2.3)),3)/1.95}
 function cold(k){return k==='snow'||String(k).indexOf('t_ny')===0}
-/* 寒风：三层雪、风线、贴地吹雪、边缘结霜 */
-function wind(g,W,H){var t=now(),a=gust(t),i,l,x,y;g.save();g.lineCap='round';
- var drift=t+.6*(t-Math.cos(t*.7)/.7);
- for(l=1;l<=3;l++){g.strokeStyle='rgba(232,244,255,'+(.08+l*.08)+')';g.lineWidth=l*.9;g.beginPath();
-  for(i=0;i<16;i++){var n=i+l*101;x=W+40-((h(n)*(W+80)+drift*l*95)%(W+80));y=(h(n+7)*H+t*l*30+Math.sin(t*2+n)*9)%H;
-   g.moveTo(x,y);g.lineTo(x+1+a*l*9,y-a*l*1.6)}g.stroke()}
- if(a>.05){g.lineWidth=1.4;for(i=0;i<9;i++){x=W+200-((h(i)*W*2+drift*520)%(W+400));y=h(i+3)*H;
-  var gr=g.createLinearGradient(x,0,x+170,0);gr.addColorStop(0,'rgba(220,240,255,'+a*.35+')');gr.addColorStop(1,'rgba(220,240,255,0)');
-  g.strokeStyle=gr;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+80,y-14,x+170,y+3);g.stroke()}}
+/* 寒风暴风雪：真粒子雪（每颗独立速度/大小/透明度/相位，阵风只调制风速，
+   不再整层贴图式平移）+ 贴地吹雪雾 + 边缘结霜。粒子上限 150，低特效档减半。 */
+var bliz=[],blizLast=0;
+function wind(g,W,H){var t=now(),a=gust(t),i;g.save();g.lineCap='round';
+ var dt=Math.min(.05,Math.max(0,t-blizLast));blizLast=t;
+ var want=window.FX_LOW?70:150;
+ while(bliz.length<want){var z=.35+Math.pow(Math.random(),1.4)*1.25;
+  bliz.push({x:Math.random()*(W+80)-40,y:Math.random()*(H+40)-20,z:z,ph:Math.random()*TAU,sw:.6+Math.random()*1.8,tw:.5+Math.random()})}
+ if(bliz.length>want)bliz.length=want;
+ var windK=.45+a*1.15;
+ for(i=0;i<bliz.length;i++){var q=bliz[i];
+  var vx=-(50+275*q.z)*windK*(0.82+.36*Math.sin(t*q.sw+q.ph));
+  var vy=(24+88*q.z)*(0.8+.4*Math.sin(t*q.sw*.7+q.ph*2))-(a*32*q.z);
+  q.x+=(vx+Math.sin(t*2.1+q.ph)*24*q.z)*dt;q.y+=vy*dt;
+  if(q.x<-30){q.x=W+20+Math.random()*40;q.y=Math.random()*H}
+  if(q.y>H+24){q.y=-16;q.x=Math.random()*(W+120)}
+  if(q.y<-30){q.y=H+14;q.x=Math.random()*(W+120)}
+  var r=.7+2.1*q.z,al=(.12+.4*q.z)*q.tw*(0.75+.45*a);
+  g.strokeStyle='rgba(235,246,255,'+Math.min(.85,al)+')';g.lineWidth=r*.9;
+  g.beginPath();g.moveTo(q.x,q.y);
+  g.lineTo(q.x+(q.z>.95?Math.min(24,-vx*.032):r*1.6),q.y-(q.z>.95?vy*.02:r*.5));g.stroke()}
  var f=g.createLinearGradient(0,H*.78,0,H);f.addColorStop(0,'rgba(200,225,255,0)');f.addColorStop(1,'rgba(200,225,255,'+(.08+a*.16)+')');g.fillStyle=f;g.fillRect(0,H*.78,W,H*.22);
  var v=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.45,W/2,H/2,Math.max(W,H)*.72);v.addColorStop(0,'rgba(180,220,255,0)');v.addColorStop(1,'rgba(195,230,255,'+(.22+a*.2)+')');g.fillStyle=v;g.fillRect(0,0,W,H);
  g.restore()}

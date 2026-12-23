@@ -31,8 +31,9 @@ function noise(t,dur,g,ftype,f0,f1,q,dest){var s=ctx.createBufferSource(),f=ctx.
    线上从 pvp.slpd.club/metroline-sfx/ 加载（GitHub 连接器推不了二进制），本地包用相对路径。 */
 var SFX_BASE=(location.protocol==='file:')?'assets/sfx/':'https://pvp.slpd.club/metroline-sfx/';
 var sfxBuf={},sfxLoading={},last={},comboN=0,comboT=0;
-var VERB={shard:.35,check:.5,bell:.55,roar:.4,boom:.3,heal:.35,win:.3,kill:.2,parry:.25,horn:.3};
-var SFX_VOL={talk:.22,select:.42,step:.5,beep:.45,shard:.62,shoot:.7,laser:.75,land:.9,horn:1,roar:1,boom:1};
+var VERB={shard:.12,check:.12,bell:.55,roar:.4,boom:.3,heal:.35,win:.15,kill:.2,parry:.25,horn:.3};
+var SFX_LP={talk:3400,shard:6500}; /* 尖锐高频多的采样过低通削刺耳感 */
+var SFX_VOL={talk:.3,select:.42,step:.5,beep:.45,shard:.55,check:.55,win:.9,jump:.85,djump:.8,shoot:.7,laser:.75,land:.9,horn:1,roar:1,boom:1};
 function loadSfx(name){
  if(sfxBuf[name]||sfxLoading[name]||!ctx)return;sfxLoading[name]=1;
  fetch(SFX_BASE+name+'.mp3').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()})
@@ -66,10 +67,11 @@ function sfx(n,arg,opt){
  opt=opt||{};var rate=opt.rate||(1+(Math.random()-.5)*.07),name=n;
  if(n==='hit'&&Math.random()<.5)name='hit2';
  if(n==='land'){var m=matOf();name=m==='concrete'?'land':'land_'+m}
- if(n==='shard'){if(t-comboT>1.2)comboN=0;comboT=t;rate=1+Math.min(comboN++,10)*.04}
+ if(n==='shard'){if(t-comboT>1.2)comboN=0;comboT=t;rate=1.26+Math.min(comboN++,10)*.03}
  if(n==='talk')rate=Math.max(.68,Math.min(1.25,Math.sqrt((arg||300)/300)*.92));
+ if(n==='check')rate=.94;
  var v=(SFX_VOL[n]==null?.92:SFX_VOL[n])*(opt.vol==null?1:opt.vol);
- if(playSample(name,rate,v,opt.pan||0,VERB[n]||0,n==='talk'?2600:0))return;
+ if(playSample(name,rate,v,opt.pan||0,VERB[n]||0,SFX_LP[n]||0))return;
  synthSfx(n,arg,t) /* 采样还没下好/加载失败：合成兜底，不哑火 */
 }
 /* 脚步：随地面材质换采样，音量克制 */
@@ -114,13 +116,13 @@ function synthSfx(n,arg,t){
  case'hit':osc('square',210,70,t,.13,.17);noise(t,.1,.2,'lowpass',2600,300);break;
  case'hurt':osc('sawtooth',320,70,t,.32,.2);noise(t,.18,.16,'lowpass',1500,200);break;
  case'kill':osc('triangle',500,120,t,.2,.18);noise(t,.14,.16,'bandpass',900,300);osc('sine',900,1500,t+.05,.12,.08);break;
- case'shard':[0,.07,.14].forEach(function(d,i){osc('sine',[880,1175,1760][i],0,t+d,.28,.13);osc('triangle',[1320,1760,2349][i],0,t+d,.2,.05)});break;
+ case'shard':[0,.07,.14].forEach(function(d,i){osc('sine',[880,1175,1760][i],0,t+d,.28,.08);osc('triangle',[1320,1760,2349][i],0,t+d,.2,.03)});break;
  case'heal':[523,659,784,1047].forEach(function(f,i){osc('sine',f,0,t+i*.06,.25,.1)});break;
  case'switch':osc('square',240,200,t,.05,.1);osc('triangle',420,840,t+.04,.16,.12);break;
  case'plate':osc('square',150,110,t,.08,.1);break;
  case'door':osc('sawtooth',90,55,t,.5,.12);noise(t,.5,.12,'lowpass',500,120);break;
  case'bounce':osc('sine',200,720,t,.22,.2);osc('triangle',400,1000,t+.02,.15,.08);break;
- case'check':[523,659,784,1047].forEach(function(f,i){osc('sine',f,0,t+i*.08,.4,.1);osc('triangle',f*2,0,t+i*.08,.3,.04)});break;
+ case'check':[523,659,784,1047].forEach(function(f,i){osc('sine',f,0,t+i*.08,.4,.06);osc('triangle',f*2,0,t+i*.08,.3,.02)});break;
  case'shoot':osc('square',620,160,t,.16,.09);break;
  case'laser':osc('sawtooth',110,115,t,.18,.06);osc('square',880,860,t,.12,.03);break;
  case'boom':noise(t,.6,.35,'lowpass',1400,80);osc('sine',90,30,t,.5,.35);break;
