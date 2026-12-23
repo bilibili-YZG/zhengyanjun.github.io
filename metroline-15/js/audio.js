@@ -32,7 +32,7 @@ function noise(t,dur,g,ftype,f0,f1,q,dest){var s=ctx.createBufferSource(),f=ctx.
 var SFX_BASE=(location.protocol==='file:')?'assets/sfx/':'https://pvp.slpd.club/metroline-sfx/';
 var sfxBuf={},sfxLoading={},last={},comboN=0,comboT=0;
 var VERB={shard:.35,check:.5,bell:.55,roar:.4,boom:.3,heal:.35,win:.3,kill:.2,parry:.25,horn:.3};
-var SFX_VOL={talk:.5,select:.55,step:.5,beep:.6,shoot:.7,laser:.75,land:.9,horn:1,roar:1,boom:1};
+var SFX_VOL={talk:.22,select:.42,step:.5,beep:.45,shard:.62,shoot:.7,laser:.75,land:.9,horn:1,roar:1,boom:1};
 function loadSfx(name){
  if(sfxBuf[name]||sfxLoading[name]||!ctx)return;sfxLoading[name]=1;
  fetch(SFX_BASE+name+'.mp3').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()})
@@ -49,26 +49,27 @@ function matOf(){var b=String((window.L15&&L15.curBiome)||'snow');
  if(b==='forest'||b==='redforest'||b==='dawn')return'grass';
  if(b==='station'||b==='metro'||b==='lab'||b.indexOf('t_m')===0||b.indexOf('t_sr')===0)return'metal';
  if(b==='night')return'concrete';return'concrete'}
-function playSample(name,rate,volMul,pan,verb){
+function playSample(name,rate,volMul,pan,verb,lp){
  var buf=sfxBuf[name];if(!buf){loadSfx(name);return false}
  var src=ctx.createBufferSource();src.buffer=buf;src.playbackRate.value=rate||1;
  var g=ctx.createGain();g.gain.value=(volMul==null?1:volMul);
  var out=g;
  if(pan&&ctx.createStereoPanner){var p=ctx.createStereoPanner();p.pan.value=Math.max(-.8,Math.min(.8,pan));g.connect(p);out=p}
- src.connect(g);out.connect(sfxBus);
+ if(lp){var lf=ctx.createBiquadFilter();lf.type='lowpass';lf.frequency.value=lp;lf.Q.value=.5;src.connect(lf);lf.connect(g)}else src.connect(g);
+ out.connect(sfxBus);
  if(verb&&verbSend){var vg=ctx.createGain();vg.gain.value=verb;out.connect(vg);vg.connect(verbSend)}
  src.start();return true}
 function sfx(n,arg,opt){
  if(muted||!init())return;var t=ctx.currentTime;
- if(last[n]&&t-last[n]<.035)return;last[n]=t;preloadSfx();
+ if(last[n]&&t-last[n]<(n==='talk'?.11:.035))return;last[n]=t;preloadSfx();
  if(window.Assets&&Assets.sfx(n)&&Assets.playSfx(n,vol.sfx*.9))return;
  opt=opt||{};var rate=opt.rate||(1+(Math.random()-.5)*.07),name=n;
  if(n==='hit'&&Math.random()<.5)name='hit2';
  if(n==='land'){var m=matOf();name=m==='concrete'?'land':'land_'+m}
- if(n==='shard'){if(t-comboT>1.2)comboN=0;comboT=t;rate=1+Math.min(comboN++,14)*.055}
- if(n==='talk')rate=Math.max(.6,Math.min(1.8,(arg||300)/300));
+ if(n==='shard'){if(t-comboT>1.2)comboN=0;comboT=t;rate=1+Math.min(comboN++,10)*.04}
+ if(n==='talk')rate=Math.max(.68,Math.min(1.25,Math.sqrt((arg||300)/300)*.92));
  var v=(SFX_VOL[n]==null?.92:SFX_VOL[n])*(opt.vol==null?1:opt.vol);
- if(playSample(name,rate,v,opt.pan||0,VERB[n]||0))return;
+ if(playSample(name,rate,v,opt.pan||0,VERB[n]||0,n==='talk'?2600:0))return;
  synthSfx(n,arg,t) /* 采样还没下好/加载失败：合成兜底，不哑火 */
 }
 /* 脚步：随地面材质换采样，音量克制 */
@@ -125,7 +126,7 @@ function synthSfx(n,arg,t){
  case'boom':noise(t,.6,.35,'lowpass',1400,80);osc('sine',90,30,t,.5,.35);break;
  case'roar':osc('sawtooth',130,60,t,.8,.2);osc('square',65,45,t,.8,.14);noise(t,.7,.15,'lowpass',700,100);break;
  case'win':[523,659,784,1047,1319].forEach(function(f,i){osc('triangle',f,0,t+i*.12,.5,.14);osc('sine',f/2,0,t+i*.12,.5,.08)});break;
- case'talk':osc('square',arg||300,(arg||300)*1.05,t,.045,.04);break;
+ case'talk':osc('triangle',(arg||300)*.92,(arg||300)*.97,t,.045,.025);break;
  case'select':osc('triangle',660,990,t,.09,.1);break;
  case'horn':osc('sawtooth',311,296,t,.75,.15);osc('sawtooth',392,372,t,.75,.15);osc('square',156,148,t,.75,.06);break; /* 列车鸣笛：长笛一声（两个音叠成的汽笛和弦，尾部略降） */
  case'hornS':osc('sawtooth',311,311,t,.2,.13);osc('sawtooth',392,392,t,.2,.13);break; /* 短促的一声“嘀” */
