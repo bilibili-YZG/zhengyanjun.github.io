@@ -62,7 +62,7 @@ function playSample(name,rate,volMul,pan,verb,lp){
  src.start();return true}
 function sfx(n,arg,opt){
  if(muted||!init())return;var t=ctx.currentTime;
- if(last[n]&&t-last[n]<((n==='talk'||n==='eggtalk')?.09:.035))return;last[n]=t;preloadSfx();
+ if(last[n]&&t-last[n]<(n==='talk'?.09:.035))return;last[n]=t;preloadSfx();
  if(window.Assets&&Assets.sfx(n)&&Assets.playSfx(n,vol.sfx*.9))return;
  opt=opt||{};var rate=opt.rate||(1+(Math.random()-.5)*.07),name=n;
  if(n==='hit'&&Math.random()<.5)name='hit2';
@@ -129,7 +129,6 @@ function synthSfx(n,arg,t){
  case'roar':osc('sawtooth',130,60,t,.8,.2);osc('square',65,45,t,.8,.14);noise(t,.7,.15,'lowpass',700,100);break;
  case'win':[523,659,784,1047,1319].forEach(function(f,i){osc('triangle',f,0,t+i*.12,.5,.14);osc('sine',f/2,0,t+i*.12,.5,.08)});break;
  case'talk':osc('triangle',(arg||300)*.92,(arg||300)*.97,t,.045,.025);break;
- case'eggtalk':osc('triangle',540,500,t,.035,.05);osc('square',1080,1000,t,.02,.012);break; /* 彩蛋房 Deltarune 式打字 blip：短促柔和合成，不用原作采样 */
  case'select':osc('triangle',660,990,t,.09,.1);break;
  case'horn':osc('sawtooth',311,296,t,.75,.15);osc('sawtooth',392,372,t,.75,.15);osc('square',156,148,t,.75,.06);break; /* 列车鸣笛：长笛一声（两个音叠成的汽笛和弦，尾部略降） */
  case'hornS':osc('sawtooth',311,311,t,.2,.13);osc('sawtooth',392,392,t,.2,.13);break; /* 短促的一声“嘀” */

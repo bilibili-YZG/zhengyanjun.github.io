@@ -972,7 +972,7 @@ function step(dt){time+=dt;for(var k in buf){if(k==='jump'&&P&&!P.dead&&(P.dash>
  codexT-=dt;if(codexT<=0){codexT=.35;scanCodex()}achT-=dt;if(achT<=0){achT=1;checkAch()}
  updateEnemies(dt);updateBoss(dt);updateHazards(dt);updateChalk(dt);updateParts(dt);
  for(var i=P.trail.length-1;i>=0;i--){P.trail[i].t-=dt;if(P.trail[i].t<=0)P.trail.splice(i,1)}updateCamera(dt)}
-function updateDialog(dt){if(!dlg.active)return;if(dlg.chars<dlg.full.length){var before=Math.floor(dlg.chars);dlg.chars=Math.min(dlg.full.length,dlg.chars+dt*38);var n=Math.floor(dlg.chars);if(n>before){$('dlText').textContent=dlg.full.slice(0,n);if(n%2===0){var l=dlg.lines[dlg.i];if(document.body.classList.contains('egg-room'))AudioFX.sfx('eggtalk');else AudioFX.sfx('talk',l.kind==='hero'?220:l.kind==='robot'?520:l.kind==='boss'?140:330)}}}$('dlMore').style.opacity=dlg.chars>=dlg.full.length?1:.2}
+function updateDialog(dt){if(!dlg.active)return;if(dlg.chars<dlg.full.length){var before=Math.floor(dlg.chars);dlg.chars=Math.min(dlg.full.length,dlg.chars+dt*38);var n=Math.floor(dlg.chars);if(n>before){$('dlText').textContent=dlg.full.slice(0,n);if(n%2===0){var l=dlg.lines[dlg.i];AudioFX.sfx('talk',l.kind==='hero'?220:l.kind==='robot'?520:l.kind==='boss'?140:330)}}}$('dlMore').style.opacity=dlg.chars>=dlg.full.length?1:.2}
 var lastFault=-9;
 var faultN=0,faultAt=-99;
 function frame(now){try{frameBody(now);faultN=0}catch(e){var t=(now||0)/1000;faultN++;if(faultN<=3)console.error(e);
