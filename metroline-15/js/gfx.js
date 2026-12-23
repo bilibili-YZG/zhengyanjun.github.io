@@ -118,7 +118,7 @@ function drawBg(g,key,W,H,camX,camY,sc,time){
  }}
 
 /* ---------- 主角：教师骨骼动画 ---------- */
-/* 时装系统：身体 5 套（3 男 2 女）+ 头贴图 2 张（郑脸 zyj.png / 胡脸 hq.png）。
+/* 时装系统：身体 6 套（3 男 3 女，含樱花蝴蝶结）+ 头贴图 2 张（郑脸 zyj.png / 胡脸 hq.png）。
    服装由 window.L15.FASHION 提供；未注入时用默认那套（原来的白衬衫红领结）。 */
 var FACES=[{id:'zyj',n:'郑脸',src:'assets/zyj.png'},{id:'hq',n:'胡脸',src:'assets/hq.png'}];
 var faceImgs=FACES.map(function(f){var im=new Image();im.onload=function(){im._ok=true};im.src=f.src;return im});

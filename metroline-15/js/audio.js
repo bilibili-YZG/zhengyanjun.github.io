@@ -31,8 +31,8 @@ function noise(t,dur,g,ftype,f0,f1,q,dest){var s=ctx.createBufferSource(),f=ctx.
    线上从 pvp.slpd.club/metroline-sfx/ 加载（GitHub 连接器推不了二进制），本地包用相对路径。 */
 var SFX_BASE=(location.protocol==='file:')?'assets/sfx/':'https://pvp.slpd.club/metroline-sfx/';
 var sfxBuf={},sfxLoading={},last={},comboN=0,comboT=0;
-var VERB={shard:.12,check:.12,bell:.55,roar:.4,boom:.3,heal:.35,win:.15,kill:.2,parry:.25,horn:.3};
-var SFX_LP={talk:3400,shard:6500}; /* 尖锐高频多的采样过低通削刺耳感 */
+var VERB={shard:.12,check:.12,bell:.55,roar:.4,boom:.3,heal:.35,win:.15,kill:.2,parry:.25,horn:.3,djump:.08};
+var SFX_LP={talk:3400,shard:6500,djump:6000}; /* 尖锐高频多的采样过低通削刺耳感 */
 var SFX_VOL={talk:.3,select:.42,step:.5,beep:.45,shard:.55,check:.55,win:.9,jump:.85,djump:.8,shoot:.7,laser:.75,land:.9,horn:1,roar:1,boom:1};
 function loadSfx(name){
  if(sfxBuf[name]||sfxLoading[name]||!ctx)return;sfxLoading[name]=1;
@@ -109,7 +109,7 @@ function ride(sp){ /* sp: 0~1 速度比，-1=没骑 */
 function synthSfx(n,arg,t){
  switch(n){
  case'jump':osc('triangle',330,640,t,.16,.16);noise(t,.07,.05,'highpass',2500,5000);break;
- case'djump':osc('sine',520,980,t,.18,.15);osc('triangle',780,1400,t+.03,.14,.07);break;
+ case'djump':osc('triangle',440,760,t,.16,.09);noise(t,.12,.04,'lowpass',2400,900);break;
  case'land':osc('sine',130,50,t,.14,.28);noise(t,.09,.12,'lowpass',900,200);break;
  case'dash':noise(t,.2,.22,'bandpass',500,3200,2);osc('sawtooth',180,520,t,.16,.06);break;
  case'slash':noise(t,.14,.2,'bandpass',1400,4200,1.4);osc('triangle',700,240,t,.1,.07);break;

@@ -65,7 +65,7 @@ function applyPrefs(){if(window.ULTRA)ULTRA.select(prefs.ultra);applyVol();apply
  var c=$('controls');c.classList.toggle('hidden',!show);c.classList.toggle('cluster',mode==='cluster');c.classList.toggle('split',mode==='split');
  document.body.classList.toggle('touch',show);document.body.classList.toggle('ui-cluster',mode==='cluster');document.body.classList.toggle('ui-split',mode==='split');
  $('muteBtn').textContent=prefs.mute?'🔇':'🔊';AudioFX.setMuted(prefs.mute);applyLayout();GFX.fx.on=fxOn('glow');FX_KEYS.forEach(function(k){if(k!=='glow')GFX.fx[k]=fxOn(k)});FX_KEYS.forEach(function(k){document.body.classList.toggle('fx-'+k+'-off',!fxOn(k))});applyFashion()}
-/* ---------- 时装（身体 5 套 + 头贴图 2 张） ---------- */
+/* ---------- 时装（身体 6 套 + 头贴图 2 张） ---------- */
 function applyFashion(){if(window.GFX&&GFX.setFashion)GFX.setFashion(prefs.outfit|0,prefs.face|0)}
 function press(n,t){buf[n]=t||.14}
 function keyHeld(a){var l=prefs.keys[a],i;for(i=0;i<l.length;i++)if(keys[l[i]])return true;return false}
