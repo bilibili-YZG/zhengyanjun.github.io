@@ -9,7 +9,6 @@ function sprite(rgb){var c=document.createElement('canvas');c.width=c.height=64;
  r.addColorStop(0,'rgba('+rgb+',1)');r.addColorStop(1,'rgba('+rgb+',0)');x.fillStyle=r;x.fillRect(0,0,64,64);return c}
 var SH=sprite('0,6,18'),HOT=sprite('255,190,110'),MOTE=sprite('235,244,255'),FOG=sprite('190,208,235');
 function blob(g,img,x,y,rx,ry,a){var o=g.globalAlpha;g.globalAlpha=o*Math.max(0,Math.min(1,a));g.drawImage(img,x-rx,y-ry,rx*2,ry*2);g.globalAlpha=o}
-function shadow(g,x,y,w,a){blob(g,SH,x-sun()[0]*w*.22,y,w*.85,w*.24,a);blob(g,SH,x,y,w*.45,w*.12,a)}
 
 /* 爆点与照亮周围的闪光 */
 var booms=[],foes=[],info=new WeakMap(),px=0,last=0;
@@ -25,12 +24,10 @@ function watch(name){var f=GFX[name];if(!f)return;GFX[name]=function(g,e){
  f.apply(GFX,arguments);g.restore()}}
 watch('enemy');watch('boss');
 
-/* 主角：接触阴影与雪地倒影（挤压拉伸和倾斜引擎已有） */
-var hero=GFX.hero,floor=0;
-GFX.hero=function(g,o,t,accent){if(!o||o.hp===undefined)return hero.apply(GFX,arguments);
- var x=o.x+o.w/2,y=o.y+o.h;px=x;if(o.ground)floor=y;
- /* 雪地倒影实机看像红色污渍，已去掉 */
- hero.apply(GFX,arguments)};
+/* 主角倒影已全部删除（v1.2.32 删雪地、v1.2.33 清干净所有场景，不再绘制任何倒影/反射）；
+   这里只记录主角横坐标，供敌人受击击退方向用 */
+var hero=GFX.hero;
+GFX.hero=function(g,o,t,accent){if(o&&o.hp!==undefined)px=o.x+o.w/2;return hero.apply(GFX,arguments)};
 
 var ground=FXScene.ground;FXScene.ground=function(g){ground.apply(this,arguments);
  var t=now(),dt=Math.min(.05,t-last),i;last=t;

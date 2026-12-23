@@ -109,6 +109,9 @@ function quizMove(d){var bs=quizEl.querySelectorAll('.quiz-opt');if(!bs.length)r
 function quizAct(k){if(!quizObj)return false;if(k==='jump'||k==='interact'||k==='attack'){var b=quizEl.querySelectorAll('.quiz-opt')[quizSel];if(b&&!b.disabled)b.click()}else if(k==='dash'||k==='pause')closeQuiz();return true}
 function closeQuiz(){if(!quizObj)return;clearInterval(quizPoll);quizObj=null;quizEl.classList.add('hidden');document.removeEventListener('keydown',quizKey,true);C.setState('play')}
 function quiz(d){var parts=String(d.say).split('#');var q=parts[1],opts=[parts[2],parts[3],parts[4]],ans=+parts[5]||1,exp=parts[6]||'',hint=parts[7]||exp,el=ensureQuiz();
+ /* v1.2.33：选项顺序每次打开都洗牌，正确答案随机落到 1/2/3，别摸出「永远选第一个」的规律 */
+ var order=[0,1,2];for(var si=2;si>0;si--){var sj=Math.floor(Math.random()*(si+1)),stmp=order[si];order[si]=order[sj];order[sj]=stmp}
+ opts=order.map(function(i){return opts[i]});ans=order.indexOf(ans-1)+1;
  if(d.solved){C.startDialog(C.parseDialog('已解答：'+exp,'sign'),null);return}
  quizObj=d;C.setState('dialog');el.classList.remove('hidden');el.querySelector('#quizQ').textContent=q;var box=el.querySelector('#quizOpts'),msg=el.querySelector('#quizMsg');box.innerHTML='';msg.textContent='';msg.className='quiz-msg';
  opts.forEach(function(t,i){var b=document.createElement('button');b.className='btn quiz-opt';b.textContent=(i+1)+'. '+t;b.onclick=function(){pick(i+1)};box.appendChild(b)});

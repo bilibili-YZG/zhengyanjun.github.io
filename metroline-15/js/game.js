@@ -407,7 +407,7 @@ function die(){var p=P;if(window.CH5X&&R&&R.boss&&R.boss.type==='knight')CH5X.on
 function respawn(){var cp=R.cp||{x:R.spawn.x,y:R.spawn.y};P=newPlayer(cp.x,cp.y);P.inv=1.5;resetActors(R);R.shards.forEach(function(s){});hearts();state='play';cam.x=Math.max(0,Math.min(R.w-vw,P.x-vw*.4));toast(R.cp?'回到最近的信标灯':'从房间入口重新出发');AudioFX.play(R.bossGone?R.biome:roomMusic());updateCamera(0,true)}
 function nearHazard(p){var a=R.spikes.concat(R.lavas),i;for(i=0;i<a.length;i++){var h=a[i];if(p.x+p.w>h.x-40&&p.x<h.x+h.w+40&&p.y+p.h>h.y-60)return true}return false}
 function er(e){return {x:e.x+6,y:e.y+(e.kind==='slime'?6:4),w:e.w-12,h:e.h-(e.kind==='slime'?6:8)}}
-function damageEnemy(e,n,dir){if(e.dead||e.invt>0||e.phased)return false;e.hp-=n;e.flash=.18;e.windup=0;e.invt=.12;emit(e.x+e.w/2,e.y+e.h/2,'#ffffff',8,150);AudioFX.sfx('hit');if(e.kind!=='turret')e.x+=dir*12;
+function damageEnemy(e,n,dir){if(e.dead||e.invt>0||e.phased)return false;e.hp-=n;e.flash=.18;e.windup=0;e.invt=.12;emit(e.x+e.w/2,e.y+e.h/2,'#ffffff',8,150);AudioFX.sfx('hit',0,{pan:dir*.35});if(e.kind!=='turret')e.x+=dir*12;
  if(e.hp<=0){e.dead=true;e.dyT=.4;stats.kills++;MM.cnt('kills');AudioFX.sfx('kill');emit(e.x+e.w/2,e.y+e.h/2,GFX.B(R.biome).accent,18,220);if(Math.random()<.18)R.hearts.push({id:'drop'+Math.random(),kind:'heart',x:e.x+e.w/2-16,y:e.y,w:32,h:32,p:{},got:false,temp:true})}return true}
 /* Boss 易伤倍率：可在设置里调 2~5 倍。
    prefs.cheat.bossWeak 保留为布尔开关（存档兼容），
@@ -470,6 +470,9 @@ function updatePlayer(dt){if(cheatOn&&P){stats.assist=1;if(CH('infDash')){P.stam
  if(p.ground&&!p.wasGround){if(p.slam){slamLand()}else if(p.fall>260){p.sx=1.22;p.sy=.8;AudioFX.sfx('land');shake=Math.max(shake,Math.min(4,p.fall/250));emit(p.x+p.w/2,p.y+p.h,'#dfeef3',Math.min(10,p.fall/90|0),110,.4)}}
  if(p.ground)p.slam=false;
  if(p.ride){p.roll=(p.roll||0)+Math.abs(p.vx)*dt/6;if(p.ground&&Math.abs(p.vx)>120&&Math.random()<.25)emit(p.x+p.w/2-p.face*26,p.y+p.h-3,'#c9f7d5',1,40,.35,0)}
+ /* 脚步声随地面材质 + 电瓶车电机声随速度（v1.2.33 音效） */
+ if(p.ground&&!p.ride&&Math.abs(p.vx)>70){p.stepD=(p.stepD||0)+Math.abs(p.vx)*dt;if(p.stepD>95){p.stepD=0;if(AudioFX.step)AudioFX.step()}}else p.stepD=60;
+ if(AudioFX.ride)AudioFX.ride(p.ride?Math.min(1,Math.abs(p.vx)/350):-1);
  // 弹簧
  for(i=0;i<R.springs.length;i++){var s=R.springs[i];if(p.vy>=0&&p.x+p.w>s.x&&p.x<s.x+s.w&&p.y+p.h>=s.y+s.h-12&&p.y+p.h<=s.y+s.h+14){p.vy=-820;p.ground=false;p.jumps=1;p.slam=false;s.sq=1;AudioFX.sfx('bounce');emit(s.x+s.w/2,s.y,'#8bf3df',10,140)}}
  // 安全点

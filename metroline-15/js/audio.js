@@ -1,8 +1,8 @@
-/* 音频：优先播放 assets/audio/<名字>.mp3（文件名里的数字=BPM）；缺失时用同 BPM 的程序合成曲目兜底。音效全部程序合成。
+/* 音频：优先播放 assets/audio/<名字>.mp3（文件名里的数字=BPM）；缺失时用同 BPM 的程序合成曲目兜底。音效以真实录音采样为主（CC0，见 assets/sfx/CREDITS.txt），采样加载失败时程序合成兜底。
    连贯规则：音乐以「文件名」为身份。同一首曲子无论经过多少关卡、剧情、标题页都不会重新开始；
    切到别的曲子（如 Boss 战）时旧曲淡出并记住进度，回来时接着放，而不是从头重播。 */
 window.AudioFX=(function(){
-var ctx=null,master,musicBus,sfxBus,noiseBuf,vol={music:.55,sfx:.85},muted=false;
+var ctx=null,master,musicBus,sfxBus,verbSend,noiseBuf,vol={music:.55,sfx:.85},muted=false;
 var timer=null,tr=null,stepN=0,nextT=0,pool={},curEl=null,curId='',wantKey='',pending=null,duckOn=false,reqN=0;
 function init(){
  if(!ctx){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
@@ -10,6 +10,10 @@ function init(){
   master=ctx.createGain();master.gain.value=muted?0:.8;var comp=ctx.createDynamicsCompressor();
   musicBus=ctx.createGain();sfxBus=ctx.createGain();musicBus.gain.value=vol.music;sfxBus.gain.value=vol.sfx;
   musicBus.connect(master);sfxBus.connect(master);master.connect(comp);comp.connect(ctx.destination);
+  /* 空间混响：生成的指数衰减脉冲响应，给钟声/碎片/吼声一点真实空间尾巴 */
+  try{var conv=ctx.createConvolver(),ir=ctx.createBuffer(2,ctx.sampleRate*1.8,ctx.sampleRate);
+   for(var ch=0;ch<2;ch++){var dd=ir.getChannelData(ch);for(var i2=0;i2<dd.length;i2++)dd[i2]=(Math.random()*2-1)*Math.pow(1-i2/dd.length,2.6)}
+   conv.buffer=ir;verbSend=ctx.createGain();verbSend.gain.value=.5;verbSend.connect(conv);conv.connect(sfxBus)}catch(e){verbSend=null}
   noiseBuf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);var d=noiseBuf.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1}
  if(ctx.state==='suspended')ctx.resume();
  if(pending){var pf=pending;if(curEl===pf){var pr=pf.play();if(pr&&pr.then)pr.then(function(){if(pending===pf)pending=null;fadeEl(pf,vt(),700)},function(){/* 仍被浏览器拦截：保留 pending，等下一次真正的点击/按键再试 */})}else pending=null}
@@ -21,9 +25,85 @@ function osc(type,f0,f1,t,dur,g,dest,att){var o=ctx.createOscillator(),a=ctx.cre
 function noise(t,dur,g,ftype,f0,f1,q,dest){var s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),a=ctx.createGain();s.buffer=noiseBuf;f.type=ftype||'lowpass';f.Q.value=q||1;
  f.frequency.setValueAtTime(f0,t);if(f1)f.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);
  a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(a);a.connect(dest||sfxBus);s.start(t);s.stop(t+dur+.05)}
-var last={};
-function sfx(n,arg){
- if(muted||!init())return;var t=ctx.currentTime;if(last[n]&&t-last[n]<.035)return;last[n]=t;if(window.Assets&&Assets.sfx(n)&&Assets.playSfx(n,vol.sfx*.9))return;
+
+/* ===== 真实录音采样音效（v1.2.33）=====
+   素材：Kenney CC0 音效包 + Freesound CC0 现场录音，裁剪/分层/响度统一后放 assets/sfx/；
+   线上从 pvp.slpd.club/metroline-sfx/ 加载（GitHub 连接器推不了二进制），本地包用相对路径。 */
+var SFX_BASE=(location.protocol==='file:')?'assets/sfx/':'https://pvp.slpd.club/metroline-sfx/';
+var sfxBuf={},sfxLoading={},last={},comboN=0,comboT=0;
+var VERB={shard:.35,check:.5,bell:.55,roar:.4,boom:.3,heal:.35,win:.3,kill:.2,parry:.25,horn:.3};
+var SFX_VOL={talk:.5,select:.55,step:.5,beep:.6,shoot:.7,laser:.75,land:.9,horn:1,roar:1,boom:1};
+function loadSfx(name){
+ if(sfxBuf[name]||sfxLoading[name]||!ctx)return;sfxLoading[name]=1;
+ fetch(SFX_BASE+name+'.mp3').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()})
+  .then(function(ab){return ctx.decodeAudioData(ab)})
+  .then(function(buf){sfxBuf[name]=buf})
+  .catch(function(){sfxBuf[name]=null;if(SFX_BASE.indexOf('http')===0){/* 外链挂了试本地包路径 */
+    fetch('assets/sfx/'+name+'.mp3').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()})
+     .then(function(ab){return ctx.decodeAudioData(ab)}).then(function(buf){sfxBuf[name]=buf}).catch(function(){})}});
+}
+var PRELOAD=['jump','djump','land','dash','slash','hit','hit2','hurt','kill','shard','heal','switch','plate','door','bounce','check','shoot','laser','boom','roar','win','talk','select','horn','hornS','beep','bell','parry','paper','glide','seize','ok','bad','rumble','land_snow','land_grass','land_wood','land_metal'];
+var preloaded=false;function preloadSfx(){if(preloaded)return;preloaded=true;PRELOAD.forEach(loadSfx)}
+function matOf(){var b=String((window.L15&&L15.curBiome)||'snow');
+ if(b==='snow'||b==='icecave'||b.indexOf('t_ny')===0)return'snow';
+ if(b==='forest'||b==='redforest'||b==='dawn')return'grass';
+ if(b==='station'||b==='metro'||b==='lab'||b.indexOf('t_m')===0||b.indexOf('t_sr')===0)return'metal';
+ if(b==='night')return'concrete';return'concrete'}
+function playSample(name,rate,volMul,pan,verb){
+ var buf=sfxBuf[name];if(!buf){loadSfx(name);return false}
+ var src=ctx.createBufferSource();src.buffer=buf;src.playbackRate.value=rate||1;
+ var g=ctx.createGain();g.gain.value=(volMul==null?1:volMul);
+ var out=g;
+ if(pan&&ctx.createStereoPanner){var p=ctx.createStereoPanner();p.pan.value=Math.max(-.8,Math.min(.8,pan));g.connect(p);out=p}
+ src.connect(g);out.connect(sfxBus);
+ if(verb&&verbSend){var vg=ctx.createGain();vg.gain.value=verb;out.connect(vg);vg.connect(verbSend)}
+ src.start();return true}
+function sfx(n,arg,opt){
+ if(muted||!init())return;var t=ctx.currentTime;
+ if(last[n]&&t-last[n]<.035)return;last[n]=t;preloadSfx();
+ if(window.Assets&&Assets.sfx(n)&&Assets.playSfx(n,vol.sfx*.9))return;
+ opt=opt||{};var rate=opt.rate||(1+(Math.random()-.5)*.07),name=n;
+ if(n==='hit'&&Math.random()<.5)name='hit2';
+ if(n==='land'){var m=matOf();name=m==='concrete'?'land':'land_'+m}
+ if(n==='shard'){if(t-comboT>1.2)comboN=0;comboT=t;rate=1+Math.min(comboN++,14)*.055}
+ if(n==='talk')rate=Math.max(.6,Math.min(1.8,(arg||300)/300));
+ var v=(SFX_VOL[n]==null?.92:SFX_VOL[n])*(opt.vol==null?1:opt.vol);
+ if(playSample(name,rate,v,opt.pan||0,VERB[n]||0))return;
+ synthSfx(n,arg,t) /* 采样还没下好/加载失败：合成兜底，不哑火 */
+}
+/* 脚步：随地面材质换采样，音量克制 */
+var stepIdx=0;
+function step(){if(muted||!init())return;var m=matOf();if(m==='metal')m='concrete';
+ playSample('step_'+m+(1+(stepIdx++%3)),.94+Math.random()*.12,.34,(Math.random()-.5)*.15,0)}
+/* 环境氛围层：每种场景一段真实录音循环，克制音量不盖 BGM，随场景交叉淡入淡出 */
+var AMB={snow:['amb_snow',.5],icecave:['amb_cave',.42],forest:['amb_forest',.4],redforest:['amb_forest',.34],
+ underground:['amb_cave',.5],lava:['amb_lava',.5],chaos:['amb_cave',.36],station:['amb_metro',.4],
+ metro:['amb_metro',.55],night:['amb_night',.42],dawn:['amb_forest',.38],lab:['amb_lab',.4]};
+var ambEl=null,ambKey='',ambGain=.45;
+function ambFor(key){if(!key)return null;if(AMB[key])return AMB[key];
+ if(key.indexOf('t_sr')===0)return['amb_space',.5];
+ if(key.indexOf('t_m')===0)return['amb_metro',.55];
+ if(key.indexOf('t_ny')===0)return['amb_snow',.5];
+ if(key.indexOf('t_')===0)return['amb_cave',.4];return null}
+function setAmb(key){
+ var a=ambFor(key);if(!a)return; /* boss/file: 等不换氛围 */
+ if(ambKey===a[0]){ambGain=a[1];if(ambEl&&!muted)fadeEl(ambEl,ambGain*vol.sfx*.55,600);return}
+ ambKey=a[0];ambGain=a[1];
+ if(ambEl){var old=ambEl;fadeEl(old,0,900,function(){try{old.pause()}catch(e){}})}
+ var el=new Audio(SFX_BASE+a[0]+'.mp3');el.loop=true;el.preload='auto';el.volume=0;el.muted=muted;ambEl=el;
+ var p=el.play();if(p&&p.catch)p.catch(function(){});
+ fadeEl(el,muted?0:ambGain*vol.sfx*.55,1200)}
+/* 电瓶车电机声：骑行时循环，音高/音量随速度 */
+var rideEl=null,rideOn=false;
+function ride(sp){ /* sp: 0~1 速度比，-1=没骑 */
+ if(sp<0||muted){if(rideEl&&rideOn){rideOn=false;var o=rideEl;fadeEl(o,0,300,function(){try{o.pause()}catch(e){}})}return}
+ if(!init())return;
+ if(!rideEl){rideEl=new Audio(SFX_BASE+'scooter.mp3');rideEl.loop=true;rideEl.preload='auto'}
+ rideEl.muted=muted;rideEl.playbackRate=.82+sp*.45;
+ if(!rideOn){rideOn=true;var p=rideEl.play();if(p&&p.catch)p.catch(function(){})}
+ fadeEl(rideEl,(.1+sp*.3)*vol.sfx,180)}
+
+function synthSfx(n,arg,t){
  switch(n){
  case'jump':osc('triangle',330,640,t,.16,.16);noise(t,.07,.05,'highpass',2500,5000);break;
  case'djump':osc('sine',520,980,t,.18,.15);osc('triangle',780,1400,t+.03,.14,.07);break;
@@ -105,17 +185,17 @@ function startFile(name,tk,restart){var n=++reqN,a=getEl(name);a._tk=tk;
  setTimeout(function(){if(n===reqN&&curEl===a&&a.readyState<2&&!pending){curEl=null;a._bad=true;synth(tk)}},30000)}
 /* key：生物群系名（snow/forest/underground/lava/station/night）或 'boss'。同一首曲子重复请求 = 什么都不做。 */
 function play(key){
- wantKey=key;var isF=key.indexOf('file:')===0,cu=!isF&&window.Assets&&Assets.music?Assets.music(key):null,name=isF?key.slice(5):(cu||(key==='boss'?((L15.BIOMES[L15.curBiome]||{}).bossMusic||L15.BOSS_MUSIC):(L15.BIOMES[key]||{}).music)),tk=isF?(name==='OLD TITLE THEME 75'?TRACKS.snow:TRACKS.boss):(TRACKS[key]||TRACKS.snow),id=name?('f:'+name):('s:'+trackId(tk));
+ wantKey=key;if(key!=='boss'&&key.indexOf('file:')!==0)setAmb(key);else if(key.indexOf('file:')===0)setAmb('night');var isF=key.indexOf('file:')===0,cu=!isF&&window.Assets&&Assets.music?Assets.music(key):null,name=isF?key.slice(5):(cu||(key==='boss'?((L15.BIOMES[L15.curBiome]||{}).bossMusic||L15.BOSS_MUSIC):(L15.BIOMES[key]||{}).music)),tk=isF?(name==='OLD TITLE THEME 75'?TRACKS.snow:TRACKS.boss):(TRACKS[key]||TRACKS.snow),id=name?('f:'+name):('s:'+trackId(tk));
  if(id===curId&&(curEl||tr))return;
  stopCur();curId=id;if(muted)return;
  if(name)startFile(name,tk,key==='boss'||isF);else synth(tk)}
-function setMuted(m){muted=!!m;if(master)master.gain.value=muted?0:.8;Object.keys(pool).forEach(function(k){pool[k].muted=muted});
+function setMuted(m){muted=!!m;if(ambEl){ambEl.muted=muted;if(!muted&&ambEl.paused){var p2=ambEl.play();if(p2&&p2.catch)p2.catch(function(){})}fadeEl(ambEl,muted?0:ambGain*vol.sfx*.55,400)}if(muted)ride(-1);if(master)master.gain.value=muted?0:.8;Object.keys(pool).forEach(function(k){pool[k].muted=muted});
  if(muted){stopCur()}else if(wantKey&&!curEl&&!tr){var k=wantKey;curId='';play(k)}}
 function duck(on){duckOn=!!on;if(musicBus&&ctx)musicBus.gain.setTargetAtTime(on?vol.music*.35:vol.music,ctx.currentTime,.1);if(curEl)fadeEl(curEl,vt(),250)}
 /* 音乐 / 音效音量分开调：kind='music'|'sfx'，v 为 0~1 */
 function setVolume(kind,v){if(kind!=='music'&&kind!=='sfx')return;vol[kind]=Math.max(0,Math.min(1,v));
  if(kind==='music'){if(musicBus&&ctx)musicBus.gain.setTargetAtTime(duckOn?vol.music*.35:vol.music,ctx.currentTime,.05);if(curEl)fadeEl(curEl,vt(),120)}
- else if(sfxBus&&ctx)sfxBus.gain.setTargetAtTime(vol.sfx,ctx.currentTime,.05)}
+ else{if(sfxBus&&ctx)sfxBus.gain.setTargetAtTime(vol.sfx,ctx.currentTime,.05);if(ambEl&&!muted)fadeEl(ambEl,ambGain*vol.sfx*.55,200)}}
 function getVolume(kind){return vol[kind]}
-return {setVolume:setVolume,getVolume:getVolume,init:init,sfx:sfx,play:play,stop:function(){stopAll()},setMuted:setMuted,isMuted:function(){return muted},duck:duck,current:function(){return curId}}
+return {setVolume:setVolume,getVolume:getVolume,init:init,sfx:sfx,step:step,ride:ride,play:play,stop:function(){stopAll()},setMuted:setMuted,isMuted:function(){return muted},duck:duck,current:function(){return curId}}
 })();

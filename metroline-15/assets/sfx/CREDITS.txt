@@ -1,0 +1,29 @@
+《十五号线大冒险》音效素材来源（v1.2.33）
+全部为 CC0（Creative Commons Zero，公共领域）素材，可自由使用、修改、商用，无需署名；此处致谢记录出处。
+
+一、Kenney（kenney.nl）CC0 音效包
+- Impact Sounds：脚步（雪/草/混凝土/木/地毯）、落地、打击、钟声、金属/玻璃/木头撞击
+- RPG Audio：衣料摩擦、拔刀/挥砍、门轴、金属锁扣、书页
+- Sci-fi Sounds：爆炸、激光、力场、史莱姆、舱门、低频引擎
+- Interface Sounds：UI 选择/确认/错误、玻璃、拨弦、开关、提示音
+- Digital Audio：相位下降（冲刺被没收）
+- UI Audio：点击
+许可：CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+
+二、Freesound（freesound.org）CC0 现场录音（预览文件，经裁剪/分层/响度处理）
+- 冬日风声 amb_snow：Elanor1995「Winter wind」#688841
+- 森林鸟鸣 amb_forest：upkey「Forest Ambience with Birds」#826326
+- 洞窟滴水 amb_cave：CaveDwellerFan26「Deep Cave Ambience」#883375
+- 地铁车厢 amb_metro：gravity_proof「Subway Train Ambience, Brooklyn to Manhattan」#569165
+- 城市夜晚 amb_night：leonelmail「Ambience City Quiet Night Air Tone」#427841
+- 熔岩冒泡 amb_lava：Fission9「Lava Loop 2」#474850
+- 实验室 amb_lab：Diboz「control_room」#211683
+- 空间站 amb_space：Qvantor「Space Station Ambience」#883853
+- 列车鸣笛 horn/hornS：FunWithSound「Train Horn 71」#591873
+- 兽吼 roar：Breviceps「Dragon: Several roars, growls and snarls」#479380
+- 电瓶车 scooter：IENBA「Electric Scooter」#697379
+- 闪光 sparkle / 挥动 swish / 胜利 win：Qvantor #880771 / #877976 / #878610
+- 弹簧 boing：magnuswaker「Boing 2」#540790
+- 纸张 paper：Spaghetto87「paper_rustling_03」#731484
+- 风铃 chime：lukabea「Chimes Sparkle」#660493
+许可：CC0 1.0（每条均在 Freesound 页面核实为 Creative Commons 0）
