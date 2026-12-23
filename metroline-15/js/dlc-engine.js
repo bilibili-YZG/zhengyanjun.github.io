@@ -333,7 +333,7 @@ function drawScreen(g,W,H,t){
  if(p&&p.slowF<.99){g.fillStyle='rgba(80,170,255,.09)';g.fillRect(0,0,W,H)}}
 
 function drawBossHud(g,b,W,H){
- var touch=document.body.classList.contains('touch'),bw=Math.min(580,W*(touch?.42:.72)),bx=(W-bw)/2,by=touch?84:H-58,tot=b.hpP[0]+b.hpP[1]+b.hpP[2],x=bx,i;
+ var touch=document.body.classList.contains('touch'),bw=Math.min(580,W*(touch?.42:.5)),bx=(W-bw)/2,by=84,tot=b.hpP[0]+b.hpP[1]+b.hpP[2],x=bx,i;
  g.fillStyle='rgba(6,14,24,.78)';g.beginPath();g.roundRect(bx-12,by-30,bw+24,50,12);g.fill();
  g.fillStyle='#f3e4ff';g.font='bold 13px "Noto Sans SC",sans-serif';g.textAlign='left';g.fillText('悖论',bx,by-12);g.textAlign='right';g.fillStyle='#d9b0ff';g.fillText(PH_NAME[b.ph]+(b.state==='runout'?'（冲向竖井！）':''),bx+bw,by-12);
  for(i=0;i<3;i++){var w=(bw-12)*b.hpP[i]/tot,fill=i<b.ph?0:i===b.ph?Math.max(0,b.cur/b.hpP[i]):1;

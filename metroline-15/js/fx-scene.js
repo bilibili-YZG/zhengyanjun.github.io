@@ -24,12 +24,7 @@ function shadow(g,R,o){var x=o.x+o.w/2,feet=o.y+o.h,cx=Math.floor(x/T),cy=Math.f
  var d=Math.max(0,top-feet);if(d>256)return;var a=.34*(1-d/300),w=o.w*.7*(1-d/420);
  g.fillStyle='rgba(6,12,30,'+a+')';g.beginPath();g.ellipse(x,top+2,w,3.5,0,0,6.283);g.fill()}
 /* 世界坐标；画在地图之后、角色之前 */
-function ground(g,R,P,t,vis){
- R.npcs.forEach(function(n){if(vis(n)&&!(n.p&&n.p.hidden))shadow(g,R,n)});
- R.enemies.forEach(function(e){if(!e.dead&&vis(e))shadow(g,R,e)});
- R.scooters.forEach(function(s){if(!s.used&&vis(s))shadow(g,R,s)});
- if(R.boss&&!R.boss.dead)shadow(g,R,R.boss);
- if(P&&!(P.dead>0))shadow(g,R,P)}
+function ground(g,R,P,t,vis){/* v1.2.36：主角和敌人脚下的影子已删，不再绘制接触阴影（倒影同样不绘制） */}
 /* 灯光落在地面上的光池 + 雪面 / 冰面闪光 */
 function pools(g,R,t,x0,x1,y0,y1,lights){if(!GFX.fx.on)return;g.save();g.globalCompositeOperation='lighter';
  R.decor.forEach(function(d){var l=lights[d.kind];if(!l)return;var x=d.x+d.w/2;if(x<x0-90||x>x1+90)return;var cx=Math.floor(x/T),cy=Math.floor((d.y+d.h-1)/T),i;

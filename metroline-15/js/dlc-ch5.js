@@ -102,10 +102,39 @@ function update(dt,r,p){
  if(r.kn)knUpdate(dt,r,p)}
 
 /* ==================== 绘制（世界层 / 屏幕层） ==================== */
+/* v1.2.38 打破第四面墙：屏幕裂痕、删档。全部是游戏内演出，不碰真实存档 */
+KN_LINE_FW={shatter:'这块屏幕，挡着我了。',erase:'删掉就好了。'};
+var FWN={dash:'突 进 批 改',blades:'红 笔 飞 刀',cross:'打 叉',rift:'纸 面 裂 隙',rain:'红 雨',sweep:'横 扫',stamp:'盖 章',fan:'扇 形 批 注',verdict:'终 审',shatter:'碎 屏',erase:'删 除 存 档'};
+function fwStart(b){var p=C.P,k=C.R.kn,x=p.x+p.w/2,y=p.y+p.h/2;b.state='atk';b.timer=FW[b.atk];k.fw={a:b.atk,x:x-260,y:y-170,t:0,n:0,items:[],x0:x-315};say(k,KN_LINE_FW[b.atk],1.3);sfx('roar');C.shake(7)}
+function fwHurt(dir){var p=C.P;if(p.inv<=0&&p.dash<=0){C.R.kn.hits=(C.R.kn.hits||0)+1;C.damagePlayer(1,{dir:dir})}}
+function fwStep(b,dt){var p=C.P,k=C.R.kn,f=k.fw,px=p.x+p.w/2,py=p.y+p.h/2,i,o;if(!f){b.timer=0}else{f.t+=dt;
+ if(f.a==='shatter'){if(f.n<4&&f.t>f.n*.45){f.items.push({x:px,y:py,a:[.5,-.6,1.55,0][f.n],t:0});f.n++;sfx('switch')}
+  for(i=0;i<f.items.length;i++){o=f.items[i];var was=o.t;o.t+=dt;if(was<.7&&o.t>=.7){sfx('boom');C.shake(8)}if(o.t>.7&&o.t<.86&&Math.abs((px-o.x)*Math.sin(o.a)-(py-o.y)*Math.cos(o.a))<20)fwHurt(1)}}
+ else{if(f.n<6&&f.t>f.n*.48){f.items.push({c:Math.max(0,Math.min(6,Math.floor((px-f.x0)/90))),t:0});f.n++;sfx('switch')}
+  for(i=0;i<f.items.length;i++){o=f.items[i];var w0=o.t;o.t+=dt;var cx=f.x0+o.c*90;if(w0<.75&&o.t>=.75){sfx('boom');C.shake(6)}if(o.t>.75&&o.t<1&&px>cx+6&&px<cx+84)fwHurt(px<cx+45?-1:1)}}}
+ b.x+=(px+290-b.x)*Math.min(1,dt*1.2);if(b.timer<=0){k.fw=null;b.state='exposed';b.timer=1.5;b.vx=0;sfx('hit')}}
+function fwWorld(g,t){var k=C.R.kn,b=C.R.boss,i,o;if(!b||b.dead)return;var f=b.state==='atk'&&k.fw&&k.fw.a===b.atk&&C.P.dead<=0?k.fw:null;g.save();
+ /* 原有飞刀、叉、裂缝加发光和拖尾 */
+ g.globalCompositeOperation='lighter';g.lineCap='round';
+ k.blades.forEach(function(q){var c=q.rev?'255,210,63':q.white?'220,230,255':'255,50,80';GFX.glow(g,q.x,q.y,44,'rgb('+c+')',.5);var s=Math.hypot(q.vx,q.vy)||1;for(var j=3;j>0;j--){g.strokeStyle='rgba('+c+','+(.34-j*.08)+')';g.lineWidth=14-j*3;g.beginPath();g.moveTo(q.x,q.y);g.lineTo(q.x-q.vx/s*j*24,q.y-q.vy/s*j*24);g.stroke()}});
+ k.crosses.forEach(function(c){GFX.glow(g,c.x,c.y,70+Math.sin(t*14)*12,'#ff2a4a',.45)});
+ k.rifts.forEach(function(q){GFX.glow(g,q.x,C.R.h-70,q.w,'#ff2a4a',.4)});
+ g.globalCompositeOperation='source-over';
+ if(f&&f.a==='shatter')f.items.forEach(function(o){var dx=Math.cos(o.a)*1400,dy=Math.sin(o.a)*1400,hot=o.t>.7;if(o.t>1.1)return;g.strokeStyle=hot?'rgba(255,255,255,'+Math.max(0,1-(o.t-.7)*2.5)+')':'rgba(255,60,80,'+(.25+o.t*.7)+')';g.lineWidth=hot?34*Math.max(0,1-(o.t-.7)*2.5)+2:2;g.beginPath();g.moveTo(o.x-dx,o.y-dy);g.lineTo(o.x+dx,o.y+dy);g.stroke()});
+ else if(f&&f.a==='erase')f.items.forEach(function(o){var x=f.x0+o.c*90,j;if(o.t<.75){g.fillStyle='rgba(255,40,70,'+(.1+o.t*.3)+')';g.fillRect(x,0,90,C.R.h);g.strokeStyle='#ff5a70';g.lineWidth=2;g.strokeRect(x+2,0,86,C.R.h)}else if(o.t<1.05){g.fillStyle='#02000a';g.fillRect(x,0,90,C.R.h);for(j=0;j<26;j++){g.fillStyle=j%3?'#ff2a4a':'#fff';g.fillRect(x+((j*37+Math.floor(t*12)*13)%80),(j*71)%C.R.h,10,4)}}});
+ g.restore()}
+function fwScreen(g,W,H,t){var k=C.R.kn,b=C.R.boss,i,j;if(!b||b.dead||k.cine)return;g.save();
+ if(b.state==='wind'&&FWN[b.atk]){var u=1-Math.max(0,b.timer/(b.wt||1)),sl=Math.min(1,u*4);g.fillStyle='rgba(20,0,8,.72)';g.fillRect(0,H*.27,W,46);g.fillStyle='#ff2a4a';g.fillRect(0,H*.27,W*sl,3);g.fillRect(W*(1-sl),H*.27+43,W*sl,3);
+  g.font='900 26px "Noto Sans SC",sans-serif';g.textAlign='center';g.fillStyle='#fff';g.fillText(FWN[b.atk],W/2+(1-sl)*W*.4,H*.27+33);
+  g.strokeStyle='rgba(255,60,90,.4)';g.lineWidth=2;for(i=0;i<14;i++){var y=(i*97+Math.floor(t*14)*31)%H,x=i%2?0:W;g.beginPath();g.moveTo(x,y);g.lineTo(x+(i%2?1:-1)*(40+(i*53)%90),y);g.stroke()}}
+ var f=b.state==='atk'&&k.fw&&k.fw.a===b.atk&&C.P.dead<=0?k.fw:null;
+ if(f&&f.a==='shatter'){g.strokeStyle='rgba(235,245,255,.6)';g.lineWidth=1.5;f.items.forEach(function(o,n){if(o.t<.7)return;var cx=W*(n%2?.82:.18),cy=H*(n>1?.72:.32);for(i=0;i<9;i++){var a=i*.7+n,x=cx,y=cy;g.beginPath();g.moveTo(x,y);for(j=1;j<5;j++){x+=Math.cos(a+Math.sin(i*j+n)*.5)*22*j*.7;y+=Math.sin(a+Math.cos(i+j)*.5)*22*j*.7;g.lineTo(x,y)}g.stroke()}})}
+ if(f&&f.a==='erase'){var pc=Math.min(99,Math.floor(f.t/FW.erase*100)),bw=Math.min(320,W*.5),bx=(W-bw)/2,by=H-54;g.fillStyle='rgba(8,0,6,.85)';g.fillRect(bx-12,by-24,bw+24,48);g.fillStyle='#fff';g.font='bold 12px sans-serif';g.textAlign='left';g.fillText('骑士正在删除「老师」… '+pc+'%（剧情演出）',bx,by-7);g.fillStyle='#41121a';g.fillRect(bx,by,bw,10);g.fillStyle='#ff2a4a';g.fillRect(bx,by,bw*pc/100,10)}
+ g.restore()}
 function drawWorld(g,t){var r=C&&C.R;if(!r)return;
  if(r.c5hist&&C.P&&C.P.gliding){var p=C.P;g.save();g.translate(p.x+p.w/2-p.face*6,p.y+p.h*.45);g.scale(p.face,1);g.fillStyle='#fff6dc';g.beginPath();g.moveTo(-22,-4);g.lineTo(18,-10);g.lineTo(-8,12);g.closePath();g.fill();g.strokeStyle='#e0c890';g.lineWidth=2;g.stroke();g.restore()}
- if(r.kn)knDraw(g,t)}
-function drawScreen(g,W,H,t){var r=C&&C.R;if(!r||!r.kn)return;knScreen(g,W,H,t)}
+ if(r.kn){knDraw(g,t);fwWorld(g,t)}}
+function drawScreen(g,W,H,t){var r=C&&C.R;if(!r||!r.kn)return;knScreen(g,W,H,t);fwScreen(g,W,H,t)}
 
 /* ============================================================
    Boss「倦怠骑士」
@@ -121,6 +150,7 @@ function drawScreen(g,W,H,t){var r=C&&C.R;if(!r||!r.kn)return;knScreen(g,W,H,t)}
      分身  （三阶段）三道残影依次从不同方向斩向你
    每次阶段切换，脚下的世界会再碎一块。 */
 var STRONG=/[?&]strong=1/.test(location.search);
+var FW={shatter:2.6,erase:3.4};
 var P_TILES=64,KN_SPEED=[78,104,132],KN_ATK=[['dash','blades','cross','rain','fan'],['dash','blades','cross','rift','seize','flip','tilt','rain','sweep','stamp','fan','verdict'],['dash','blades','cross','rift','spin','clones','seize','flip','tilt','blur','mark','blank','popup','rain','sweep','stamp','fan','verdict','verdict']];
 var KN_LINE={dash:'批——',blades:'批注！',cross:'叉！',rift:'裂——',spin:'转——',clones:'残影——',seize:'没收——',flip:'翻页——',blank:'交白卷——',popup:'（弹窗）',tilt:'歪——',blur:'失焦——',mark:'批改中——',rain:'红笔雨——',sweep:'横批——',stamp:'驳回！',fan:'连环批注！',verdict:'终审判决——不及格！'};
 function seg(px,py,x1,y1,x2,y2){var dx=x2-x1,dy=y2-y1,l2=dx*dx+dy*dy,u=l2?clamp(((px-x1)*dx+(py-y1)*dy)/l2,0,1):0,qx=x1+dx*u,qy=y1+dy*u;return Math.hypot(px-qx,py-qy)}
@@ -143,6 +173,7 @@ function restoreWorld(){var r=C.R,k=r.kn;if(k.cells0){for(var y=0;y<r.ch;y++)for
 function ruinTheme(on){var r=C.R;r.biome=on?'t_ruin':'dawn';C.rebake()}
 
 /* 开场演出 + 战斗主循环 */
+KN_ATK[1].push('shatter');KN_ATK[2].push('shatter','erase');
 function bossStep(b,dt){if(STRONG&&b.state!=='intro'&&b.state!=='wait')dt*=1.5;var r=C.R,p=C.P,k=r.kn,pcx=p.x+p.w/2,pcy=p.y+p.h/2;if(!k)return;
  if(b.state==='wait'){ /* 等玩家往前走几步再触发 */
   if(!k.spawnX)k.spawnX=r.spawn.x;
@@ -171,7 +202,7 @@ function wrap(sh){var r=C.R,k=r.kn,b=r.boss,p=C.P;p.x+=sh;if(sh<0)k.looped=true;
  k.blades.forEach(function(q){q.x+=sh});k.lines.forEach(function(l){l.x1+=sh;l.x2+=sh});k.crosses.forEach(function(q){q.x+=sh});k.rifts.forEach(function(q){q.x+=sh});k.afters.forEach(function(q){q.x+=sh});k.rings.forEach(function(q){q.x+=sh});k.stamps.forEach(function(q){q.x+=sh});if(k.verdict)k.verdict.x+=sh;(k.bub||[]).forEach(function(q){q.x+=sh});
  if(k.spin)k.spin.x+=sh;if(b.lockX!=null)b.lockX+=sh;if(p.safe){p.safe.x+=sh}}
 
-function pickAtk(b){var k=C.R.kn,list=KN_ATK[b.phase],a=pick(list);if(a===b.lastAtk)a=list[(list.indexOf(a)+1)%list.length];b.lastAtk=b.atk=a;b.state='wind';b.timer=b.wt={dash:.8,blades:.7,cross:.6,rift:.55,spin:.9,clones:.6,seize:.8,flip:.9,blank:.9,popup:.7,rain:.65,sweep:.7,stamp:.75,fan:.7,verdict:1.1,tilt:.8,blur:.8,mark:.8}[a]-b.phase*.05;b.combo=a==='dash'?1+b.phase:0;b.lockX=null;sfx('switch');say(k,KN_LINE[a],.9);
+function pickAtk(b){var k=C.R.kn,list=KN_ATK[b.phase],a=pick(list);if(a===b.lastAtk)a=list[(list.indexOf(a)+1)%list.length];b.lastAtk=b.atk=a;b.state='wind';b.timer=b.wt={dash:.8,blades:.7,cross:.6,rift:.55,spin:.9,clones:.6,seize:.8,flip:.9,blank:.9,popup:.7,rain:.65,sweep:.7,stamp:.75,fan:.7,verdict:1.1,tilt:.8,blur:.8,mark:.8,shatter:.9,erase:1.1}[a]-b.phase*.05;b.combo=a==='dash'?1+b.phase:0;b.lockX=null;sfx('switch');say(k,KN_LINE[a],.9);
  if(a==='cross')spawnCrosses(b);else if(a==='rift')spawnRifts(b);else if(a==='clones')spawnClones(b);else if(a==='rain')spawnRain(b);else if(a==='sweep')spawnSweep(b);else if(a==='stamp')spawnStamps(b);else if(a==='verdict')spawnVerdict(b)}
 function windStep(b,dt){var p=C.P,k=C.R.kn;b.flash=Math.max(b.flash,.0);
  if(b.atk==='dash'){b.x+=(p.x+250-b.x)*Math.min(1,dt*4);b.y+=(p.y-20-b.y)*Math.min(1,dt*6);
@@ -187,9 +218,9 @@ function fireAtk(b){var p=C.P,k=C.R.kn,ph=b.phase;
  else if(b.atk==='fan'){var nf=5+ph*2,ba=Math.atan2(p.y+p.h/2-bcy(b),p.x+p.w/2-bcx(b));b.timer=.7;sfx('shoot');sfx('boom');C.shake(4);ring(bcx(b),bcy(b),120,'255,70,86',.4);
   for(var fi=0;fi<nf;fi++){var fa=ba+(fi-(nf-1)/2)*.2,fw=fi%2===0&&ph>0?true:fi===(nf-1)/2&&ph===0;k.blades.push({x:bcx(b)-20,y:bcy(b),vx:Math.cos(fa)*(300+ph*40),vy:Math.sin(fa)*(300+ph*40),r:15,white:fw,rev:false,life:4,a:fa});C.emit(bcx(b)-20,bcy(b),fw?'#ffffff':'#ff3a4a',3,200,.35)}}
  else if(b.atk==='verdict'){b.timer=3.1;sfx('roar');C.shake(6)}
- else if(b.atk==='seize')doSeize(b);else if(b.atk==='flip')doFlip(b);else if(b.atk==='blank')doBlank(b);else if(b.atk==='popup')doPopup(b);else if(b.atk==='tilt')doTilt(b);else if(b.atk==='blur')doBlur(b);else if(b.atk==='mark')doMark(b);
+ else if(b.atk==='seize')doSeize(b);else if(b.atk==='flip')doFlip(b);else if(b.atk==='blank')doBlank(b);else if(b.atk==='popup')doPopup(b);else if(b.atk==='tilt')doTilt(b);else if(b.atk==='blur')doBlur(b);else if(b.atk==='mark')doMark(b);else if(FW[b.atk])fwStart(b);
  else{b.timer=.6}}
-function atkStep(b,dt){var p=C.P,k=C.R.kn,ph=b.phase;
+function atkStep(b,dt){if(FW[b.atk]){fwStep(b,dt);return}var p=C.P,k=C.R.kn,ph=b.phase;
  if(b.atk==='dash'){b.x+=b.vx*dt;b.y+=b.vy*dt;if(Math.random()<.9)k.afters.push({x:b.x,y:b.y,t:.3,face:b.vx>0?1:-1});
   if(b.timer<=0){C.shake(5);b.combo--;if(b.combo>0){b.state='wind';b.timer=.42;b.lockX=null;b.wt=.42}else{b.state='exposed';b.timer=1.5-ph*.2;b.vx*=.15;b.vy=0;sfx('hit');say(k,'……（喘气）',1)}b.trail=false}}
  else if(b.atk==='blades'){b.x+=(p.x+300-b.x)*Math.min(1,dt*2);b.y+=(p.y-50-b.y)*Math.min(1,dt*3);b.bt-=dt;

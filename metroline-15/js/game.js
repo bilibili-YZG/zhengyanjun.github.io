@@ -606,11 +606,23 @@ function updateBoss(dt){var b=R.boss;if(!b||b.dead)return;b.flash=Math.max(0,b.f
  case'atk':b.timer-=dt;
   if(b.atk==='charge'){b.x+=b.vx*dt;if(Math.random()<.6)emit(b.vx>0?b.x:b.x+b.w,floorY-6,col,2,90,.4);if(b.x<=minX||b.x>=maxX||b.timer<=0){b.x=Math.max(minX,Math.min(maxX,b.x));AudioFX.sfx('boom');shake=Math.max(shake,10);
     if(b.type==='ice'){for(var i=0;i<3+ph;i++)warn(cam.x+60+Math.random()*(vw-120),'drop',.8)}endBossAtk(b)}}
+  else if(b.atk==='sig'){sigStep(b,dt);if(b.timer<=0)endBossAtk(b)}
   else if(b.atk==='slam'){b.vy+=2200*dt;b.y+=b.vy*dt;b.x+=b.vx*dt;b.x=Math.max(minX,Math.min(maxX,b.x));if(b.y>=b.hy&&b.vy>0){b.y=b.hy;AudioFX.sfx('boom');shake=Math.max(shake,12);emit(bcx,floorY,col,24,300);
     shoot(b.x,floorY-14,-320-ph*60,0,{wave:true,r:12,col:col,life:2.2,deflect:false,pierce:true});shoot(b.x+b.w,floorY-14,320+ph*60,0,{wave:true,r:12,col:col,life:2.2,deflect:false,pierce:true});endBossAtk(b)}}
   else if(b.timer<=0)endBossAtk(b);break}
 }
-function startBossAtk(b){if(window.SKYX&&SKYX.atk&&SKYX.atk(b))return;var ph=b.phase,col=BOSS_COL[b.type],bcx=b.x+b.w/2,bcy=b.y+b.h*.45,pcx=P.x+P.w/2,pcy=P.y+P.h/2,i;b.state='atk';
+/* v1.2.36 主线 Boss 专属弹幕 */
+var SIG={ice:['暴风雪！找缺口',3.2,.3],root:['地刺连浪！跳过去',2.8,.7],spore:['孢子螺旋！',3,.13],lava:['熔岩喷泉！',2.8,.16]};
+['ice','root','spore','lava'].forEach(function(k){if(BOSS_ATK[k])BOSS_ATK[k].push('sig')});
+function sigStep(b,dt){var S=SIG[b.type],ph=b.phase,col=BOSS_COL[b.type],cx=b.x+b.w/2,cy=b.y+b.h*.4,floor=b.hy+b.h,i,a,x;b.cd-=dt;if(b.cd>0)return;b.cd=S[2]*(1-ph*.1);b.n++;
+ if(b.type==='ice'){var gap=b.gx+Math.sin(b.n*.33)*150;for(x=cam.x+30+(b.n%2)*36;x<cam.x+vw;x+=76)if(Math.abs(x-gap)>85)shoot(x,cam.y-10,0,190+ph*30,{col:'#cdefff',r:7,life:4})}
+ else if(b.type==='root'){var d=b.n%2?1:-1;shoot(d>0?cam.x+6:cam.x+vw-6,floor-13,d*(230+ph*40),0,{wave:true,r:11,col:col,life:4,deflect:false,pierce:true});
+  if(!(b.n%2)){a=Math.atan2(P.y-cy,P.x-cx);for(i=-1;i<2;i++)shoot(cx,cy,Math.cos(a+i*.3)*170,Math.sin(a+i*.3)*170,{col:'#9be36a',r:7,life:3.5})}}
+ else if(b.type==='spore'){for(i=0;i<2+(ph>1);i++){a=b.n*.42+i*6.283/(2+(ph>1));shoot(cx,cy,Math.cos(a)*(125+ph*15),Math.sin(a)*(125+ph*15),{col:col,r:8,life:4})}}
+ else{a=-1.5708+Math.sin(b.n*.45)*1.15;shoot(cx,cy,Math.cos(a)*(330+ph*30),Math.sin(a)*430,{g:560,col:b.n%3?col:'#ffd060',r:9,life:3})}
+ AudioFX.sfx(b.n%3?'switch':'shoot')}
+function startBossAtk(b){
+ if(b.atk==='sig'&&SIG[b.type]){b.state='atk';b.timer=SIG[b.type][1];b.cd=.25;b.n=0;b.gx=P.x+P.w/2;toast(SIG[b.type][0]);return}if(window.SKYX&&SKYX.atk&&SKYX.atk(b))return;var ph=b.phase,col=BOSS_COL[b.type],bcx=b.x+b.w/2,bcy=b.y+b.h*.45,pcx=P.x+P.w/2,pcy=P.y+P.h/2,i;b.state='atk';
  if(b.atk==='pulse'){var N=16+ph*2,gap=Math.atan2(pcy-bcy,pcx-bcx)+(Math.random()<.5?.6:-.6);for(i=0;i<N;i++){var an=i/N*6.283,df=Math.abs(Math.atan2(Math.sin(an-gap),Math.cos(an-gap)));if(df<.42)continue;shoot(bcx,bcy,Math.cos(an)*(150+ph*20),Math.sin(an)*(150+ph*20),{col:col,r:8,life:4})}AudioFX.sfx('switch');b.timer=.6;return}
  if(b.atk==='charge'){b.vx=b.face*(420+ph*90);b.timer=2.2;AudioFX.sfx('dash')}
  else if(b.atk==='volley'){var n=3+ph*2,base=Math.atan2(pcy-bcy,pcx-bcx);AudioFX.sfx('shoot');
@@ -697,7 +709,7 @@ function render(){g.setTransform(dpr,0,0,dpr,0,0);
    if(e.dyT>0){var dk=e.dyT/.4,dcx=e.x+e.w/2,dcy=e.y+e.h/2,ds=.5+dk*.5;g.save();g.globalAlpha=Math.max(0,dk);g.translate(dcx,dcy-(1-dk)*10);g.rotate((1-dk)*(e.face||1)*.9);g.scale(ds,ds);g.translate(-dcx,-dcy);e.flash=.1;GFX.enemy(g,e,t,R.biome);g.restore()}}); /* 被击败的生物：0.4 秒内缩小、旋转、上飘、淡出 */
  if(R.boss&&!R.boss.dead){g.save();if(R.boss.state==='dying')g.globalAlpha=Math.sin(t*40)>0?1:.35;GFX.boss(g,R.boss,t);g.restore()}
  R.chalk.forEach(function(q){GFX.chalk(g,q,t)});
- R.proj.forEach(function(q){if(q.car){GFX.drawCar(g,q,time);return}var fk=q.fade>0?Math.max(0,q.fade/(q.fadeMax||.28)):1,rr=q.r*(.5+.5*fk);g.save();g.globalAlpha=fk;GFX.glow(g,q.x,q.y,rr*3,q.col,.55);g.fillStyle='#fff';g.beginPath();g.arc(q.x,q.y,rr*.55,0,6.283);g.fill();g.fillStyle=q.col;g.globalAlpha=.85*fk;g.beginPath();g.arc(q.x,q.y,rr,0,6.283);g.fill();g.restore()});
+ R.proj.forEach(function(q){if(q.car){GFX.drawCar(g,q,time);return}var fk=q.fade>0?Math.max(0,q.fade/(q.fadeMax||.28)):1,rr=q.r*(.5+.5*fk);g.save();g.globalAlpha=fk;GFX.glow(g,q.x,q.y,rr*3,q.col,.55);var sp=Math.hypot(q.vx,q.vy);if(sp>40){var tl=Math.min(34,sp*.09)/sp;g.strokeStyle=q.col;g.lineCap='round';g.lineWidth=rr*.9;g.globalAlpha=fk*.45;g.beginPath();g.moveTo(q.x,q.y);g.lineTo(q.x-q.vx*tl,q.y-q.vy*tl);g.stroke();g.globalAlpha=fk}g.fillStyle='#fff';g.beginPath();g.arc(q.x,q.y,rr*.55,0,6.283);g.fill();g.fillStyle=q.col;g.globalAlpha=.85*fk;g.beginPath();g.arc(q.x,q.y,rr,0,6.283);g.fill();g.restore()});
  if(fxOn('glow')){FXScene.pools(g,R,t,vx0,vx1,vy0,vy1,LIGHTS);FXScene.ground(g,R,P,t,vis)}
  STARX.zones(g,R.lowgs,t);if(R.boss&&!R.boss.dead)STARX.pulse(g,R.boss,t);
  R.scooters.forEach(function(s){if(!s.used&&vis(s))GFX.scooter(g,s.x+s.w/2,s.y+s.h,t,0,false)});
@@ -716,7 +728,7 @@ function render(){g.setTransform(dpr,0,0,dpr,0,0);
  if(fxOn('glow'))FXScene.grade(g,R.biome,W,H);
  if(P&&P.hp===1&&state==='play'){g.fillStyle='rgba(255,40,70,'+(.08+Math.sin(t*5)*.05)+')';g.fillRect(0,0,W,H)}
  if(window.DLCX)DLCX.drawScreen(g,W,H,t);if(flashA>0){g.fillStyle='rgba(255,255,255,'+flashA+')';g.fillRect(0,0,W,H)}
- var bb=R.boss;if(bb&&bb.type==='paradox'&&bb.started&&!bb.dead){DLCX.drawBossHud(g,bb,W,H)}else if(bb&&bb.type==='midnight'&&bb.started&&!bb.dead&&window.NYX&&NYX.drawBossHud){NYX.drawBossHud(g,bb,W,H)}else if(bb&&bb.started&&!bb.dead){var cl=document.body.classList.contains('ui-cluster'),bw=Math.min(cl?600:520,W*(cl?.42:document.body.classList.contains('touch')?.42:.6)),bx=(W-bw)/2,by=cl?Math.round(70*Math.max(1,Math.min(1.75,Math.min(W,H)/700))):(document.body.classList.contains('touch')?84:H-56);g.fillStyle='rgba(6,14,24,.75)';g.beginPath();g.roundRect(bx-12,by-26,bw+24,44,12);g.fill();g.fillStyle='#ffe9d9';g.font='bold 13px "Noto Sans SC",sans-serif';g.textAlign='left';g.fillText(bb.label,bx,by-8);g.textAlign='right';g.fillStyle='#ffb79a';g.fillText(['','第二阶段','狂暴'][bb.phase]||'',bx+bw,by-8);g.fillStyle='#3a1f26';g.beginPath();g.roundRect(bx,by,bw,9,5);g.fill();g.fillStyle=bb.flash>0?'#fff':'#ff6a4f';g.beginPath();g.roundRect(bx,by,Math.max(0,bw*bb.hp/bb.max),9,5);g.fill();g.textAlign='start'}
+ var bb=R.boss;if(bb&&bb.type==='paradox'&&bb.started&&!bb.dead){DLCX.drawBossHud(g,bb,W,H)}else if(bb&&bb.type==='midnight'&&bb.started&&!bb.dead&&window.NYX&&NYX.drawBossHud){NYX.drawBossHud(g,bb,W,H)}else if(bb&&bb.started&&!bb.dead){var cl=document.body.classList.contains('ui-cluster'),bw=Math.min(cl?600:520,W*(cl?.42:document.body.classList.contains('touch')?.42:.5)),bx=(W-bw)/2,by=cl?Math.round(70*Math.max(1,Math.min(1.75,Math.min(W,H)/700))):84;g.fillStyle='rgba(6,14,24,.75)';g.beginPath();g.roundRect(bx-12,by-26,bw+24,44,12);g.fill();g.fillStyle='#ffe9d9';g.font='bold 13px "Noto Sans SC",sans-serif';g.textAlign='left';g.fillText(bb.label,bx,by-8);g.textAlign='right';g.fillStyle='#ffb79a';g.fillText(['','第二阶段','狂暴'][bb.phase]||'',bx+bw,by-8);g.fillStyle='#3a1f26';g.beginPath();g.roundRect(bx,by,bw,9,5);g.fill();g.fillStyle=bb.flash>0?'#fff':'#ff6a4f';g.beginPath();g.roundRect(bx,by,Math.max(0,bw*bb.hp/bb.max),9,5);g.fill();g.textAlign='start'}
  if(state==='dead'){g.fillStyle='rgba(10,4,12,'+Math.min(.7,(1.5-P.dead)*.9)+')';g.fillRect(0,0,W,H);g.fillStyle='#ffe3e3';g.font='900 '+Math.round(Math.min(34,W*.06))+'px "Noto Sans SC",sans-serif';g.textAlign='center';g.fillText('深呼吸，再来一次',W/2,H/2);g.textAlign='start'}
 }
 /* ---------- 图鉴 / 成就 ---------- */

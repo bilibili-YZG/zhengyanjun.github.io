@@ -64,14 +64,11 @@ function chaos(g,W,H,c,t,name,key,cy){box(g,lin(g,H,['#120a28','#2c1248','#4a1a3
   g.save();g.globalAlpha=L[2];g.translate(u,v);g.rotate(Math.sin(t*.25+i+j)*.2);tri(g,'#241634',-r,0,r,0,r*.15,r*1.1);box(g,C[n],-r,-7,r*2,8);
   if(n===0)tri(g,'#f4faff',-r*.5,-6,0,-r*.9,r*.5,-6);else if(n===1){box(g,'#2c4a34',-3,-28,6,22);oval(g,C[1],0,-34,18,15)}else if(n===2){tri(g,'#8fa4c8',-16,-6,-7,-34,2,-6);tri(g,'#aabddc',0,-6,10,-24,18,-6)}else if(n===3){oval(g,'rgba(255,150,60,.3)',0,-10,26);tri(g,'#ffb04a',-8,-6,0,-30,8,-6)}else{box(g,'#2b5866',-14,-30,28,24);box(g,'#8ff0e8',-9,-25,18,5)}
   g.restore()})})});motes(g,W,H,t,'220,150,255',20)}
-/* 彩蛋房：奇幻森林，一棵发光的大树 */
+/* 彩蛋房：奇幻森林；树只保留关卡里那棵「红色的树」 */
 function egg(g,W,H,c,t){box(g,lin(g,H,['#1c0714','#48122a','#83243a','#b4503e']),0,0,W,H);
  var i;for(i=0;i<40;i++)oval(g,'rgba(255,255,255,'+(.3+.3*Math.sin(t+i*3))+')',h(i)*W,h(i+50)*H*.5,1.2);
  oval(g,'rgba(190,220,255,.2)',W*.8,H*.18,54);oval(g,'#eaf3ff',W*.8,H*.18,24);
  each(W,c*.1,180,function(x,i){var y=H*(.62+h(i)*.16),r=28+h(i+2)*34,col=h(i+4)>.5?'#e0586a':'#f08a4a';box(g,'#4a1c2c',x-5,y,10,H);g.fillStyle=col;g.beginPath();g.ellipse(x,y,r,r*.6,0,Math.PI,0);g.fill();oval(g,'rgba(255,255,255,.6)',x-r*.35,y-r*.3,r*.1);oval(g,'rgba(255,255,255,.45)',x+r*.25,y-r*.4,r*.07)});
- var tx=W*.56-c*.04,b=H*.98;oval(g,'rgba(255,130,110,.14)',tx,H*.3,H*.42);tri(g,'#2c0e16',tx-60,b,tx+60,b,tx,H*.22);box(g,'#2c0e16',tx-13,H*.3,26,H*.68);
- [[-70,.34,62,'#c02a38'],[72,.32,66,'#d63a44'],[-26,.2,76,'#f05048'],[38,.19,70,'#ff6c52'],[0,.3,72,'#dc3e48']].forEach(function(p){oval(g,p[3],tx+p[0]+Math.sin(t*.7+p[0])*3,H*p[1],p[2],p[2]*.72)});
- for(i=0;i<14;i++)oval(g,'rgba(255,244,170,'+(.55+.4*Math.sin(t*2+i))+')',tx+(h(i+7)-.5)*220,H*(.14+h(i+19)*.28),3);
  motes(g,W,H,t,'255,180,130',22)}
 /* 雪镇跨年、星轨十五号：保留原背景，只叠气氛层 */
 function newyear(g,W,H,t,key){if(GFX.fx.weather===false)return;var i,j;

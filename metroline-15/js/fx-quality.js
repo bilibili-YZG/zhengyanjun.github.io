@@ -27,7 +27,7 @@ watch('enemy');watch('boss');
 /* 主角倒影已全部删除（v1.2.32 删雪地、v1.2.33 清干净所有场景，不再绘制任何倒影/反射）；
    这里只记录主角横坐标，供敌人受击击退方向用 */
 var hero=GFX.hero;
-GFX.hero=function(g,o,t,accent){if(o&&o.hp!==undefined)px=o.x+o.w/2;return hero.apply(GFX,arguments)};
+GFX.hero=function(g,o,t,accent){if(o&&o.hp!==undefined){px=o.x+o.w/2;}return hero.apply(GFX,arguments)};
 
 var ground=FXScene.ground;FXScene.ground=function(g){ground.apply(this,arguments);
  var t=now(),dt=Math.min(.05,t-last),i;last=t;
